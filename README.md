@@ -618,7 +618,7 @@ The radial function has exactly two critical points on $S^2$: the stable point $
 - M. L. Sloan, "An Analytical Gomboc," [arXiv:2306.14914](https://arxiv.org/abs/2306.14914) (2023)
 - P. L. Várkonyi and G. Domokos, "Mono-monostatic bodies: the answer to Arnold's question," *The Mathematical Intelligencer* **28** (2006), 34–38
 - V. W. Couey, "Sloan's Analytical Gömböc at Published $\beta$: A Strict-Convexity-Constrained Reanalysis," [arXiv:2604.17120](https://arxiv.org/abs/2604.17120) (2026)
-- [Gömböc — Wolfram MathWorld](https://mathworld.wolfram.com/Gomboc.html)
+- [Gömböc — Wolfram MathWorld](https://mathworld.wolfram.com/Goemboec.html)
 - [Gömböc — Wikipedia](https://en.wikipedia.org/wiki/G%C3%B6mb%C3%B6c)
 
 ---
