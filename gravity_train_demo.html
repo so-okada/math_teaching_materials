@@ -1,0 +1,391 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brachistochrone Through the Earth — Interactive Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;  /* cycloid tunnel             */
+    --series-2: #eb6834;  /* fastest tunnel             */
+    --series-3: #1baf7a;  /* route along the surface    */
+    --earth: #eeede6;     /* cross-section of the Earth */
+    --accent: #2a78d6;
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --earth: #262624;
+      --accent: #3987e5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body.viz-root {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  header .sub { color: var(--text-secondary); font-size: 0.95rem; margin: 0 0 20px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .grid2 { display: grid; grid-template-columns: minmax(360px, 1.4fr) 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  canvas { width: 100%; height: auto; display: block; }
+  #earth { aspect-ratio: 1 / 1; }
+
+  .formula-hero { text-align: center; font-size: 1.12rem; padding: 8px 0 0; }
+  .note { color: var(--text-secondary); font-size: 0.9rem; text-align: center; margin: 0 0 14px; }
+
+  #play {
+    font: inherit; font-size: 0.85rem;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--baseline);
+    border-radius: 999px;
+    padding: 3px 13px;
+    cursor: pointer;
+  }
+  #play:hover { border-color: var(--accent); }
+
+  .paramrow { margin-bottom: 10px; }
+  .paramrow label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2px; }
+  .paramrow label b { color: var(--text-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .paramrow input[type=range] { width: 100%; }
+  #s-slider { accent-color: var(--series-3); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .tile {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    background: var(--surface-1);
+  }
+  .tile .k { font-size: 0.78rem; color: var(--muted); }
+  .tile .v { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .tile.wide { grid-column: 1 / -1; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--text-secondary); margin: 8px 0 0; }
+
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  .charttitle { font-size: 0.95rem; margin: 0 0 8px; }
+
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>Brachistochrone Through the Earth</h1>
+  <p class="sub">A frictionless train falls under gravity through a tunnel between two points on the surface of a uniform-density Earth. The fastest tunnel is a hypocycloid. A cycloid, the fastest curve under uniform gravity, is shown for comparison.</p>
+</header>
+
+<!-- ============ Interactive demo ============ -->
+<section class="panel">
+  <div class="formula-hero">
+    $$ T_{\text{fastest}} \;=\; \sqrt{\frac{s\,(2\pi R - s)}{gR}} $$
+  </div>
+  <p class="note">\(s\): distance between the two points along the surface, &nbsp; \(R = 6371\ \text{km}\), &nbsp; \(g = 9.81\ \text{m/s}^2\)</p>
+
+  <div class="grid2">
+    <div>
+      <p class="charttitle">Cross-section of the Earth through the two points</p>
+      <canvas id="earth" width="460" height="460" aria-label="Cross-section of the Earth with a cycloid tunnel and a hypocycloid tunnel between two surface points, and a train in each"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--series-1)"></span>cycloid tunnel</span>
+        <span><span class="dot" style="background:var(--series-2)"></span>fastest tunnel (hypocycloid)</span>
+        <span><span class="dot" style="background:var(--series-3)"></span>route along the surface, length \(s\)</span>
+      </div>
+    </div>
+    <div>
+      <div class="paramrow">
+        <label for="s-slider">surface distance \(s\) between the two points &nbsp; <b id="s-val"></b></label>
+        <input type="range" id="s-slider" min="100" max="20015" step="5" value="5000">
+      </div>
+      <button id="play" type="button">▶ start the trains</button>
+
+      <div class="tiles">
+        <div class="tile wide">
+          <div class="k">elapsed time</div>
+          <div class="v" id="t-time"></div>
+        </div>
+        <div class="tile wide">
+          <div class="k"><span class="dot" style="background:var(--series-1)"></span>cycloid tunnel: travel time, maximum depth (below the nearest point of the surface)</div>
+          <div class="v" id="t-cyc"></div>
+        </div>
+        <div class="tile wide">
+          <div class="k"><span class="dot" style="background:var(--series-2)"></span>fastest tunnel (hypocycloid): travel time, maximum depth</div>
+          <div class="v" id="t-fast"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Formulas of the curves ============ -->
+<section class="panel">
+  <h2>The two curves</h2>
+  <p><span class="dot" style="background:var(--series-1)"></span>Cycloid, with origin \(A\), \(X\)-axis along the chord \(AB\), \(Y\)-axis pointing away from the centre, and \(\rho = \frac{R}{\pi}\sin\frac{s}{2R}\):</p>
+  $$ X = \rho\,(u - \sin u), \qquad Y = -\rho\,(1 - \cos u), \qquad 0 \le u \le 2\pi . $$
+  <p><span class="dot" style="background:var(--series-2)"></span>Hypocycloid, with origin at the centre of the Earth, \(x\)-axis through \(B\), \(A\) on the side \(y &gt; 0\), and \(a = \frac{s}{2\pi}\):</p>
+  $$ x = (R - a)\cos\varphi + a\cos\frac{(R - a)\,\varphi}{a}, \qquad
+     y = (R - a)\sin\varphi - a\sin\frac{(R - a)\,\varphi}{a}, \qquad 0 \le \varphi \le \frac{s}{R} . $$
+</section>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/">Back to Collection</a></p>
+
+<script>
+"use strict";
+
+/* ---------- model ----------
+   Uniform-density Earth without rotation or friction: inside, gravity is g r / R toward the centre,
+   so a train released at the surface has speed  v = OMEGA * sqrt(R^2 - r^2)  at distance r from the centre. */
+const R = 6371e3, G = 9.81;                      /* metres, m/s^2 */
+const PI = Math.PI;
+const OMEGA = Math.sqrt(G / R);
+const RUN_SECONDS = 8;                           /* the slower (cycloid) train takes this long on the screen */
+
+let s = 5000e3;                                  /* surface distance between the two points, metres */
+let t = 0, running = false, last = null;         /* elapsed model time, seconds */
+
+/* The two points are A (left) and B (right), symmetric about the vertical axis; th = s / R is the central angle. */
+function tunnels(th) {
+  const a = R * th / (2 * PI);                   /* rolling circle: one arch of the hypocycloid spans the arc s = 2 pi a */
+  return {
+    a,
+    tFast: 2 * PI * Math.sqrt(a * (R - a) / (G * R)),       /* = sqrt(s (2 pi R - s) / (g R)) */
+    depthFast: 2 * a                                         /* = s / pi */
+  };
+}
+/* Hypocycloid from B (phi = 0) to A (phi = th); the rolling angle phi grows at a constant rate along the motion. */
+function hypo(th, phi) {
+  const a = R * th / (2 * PI), b = R - a, k = b / a, beta = PI / 2 - th / 2;
+  const px = b * Math.cos(phi) + a * Math.cos(k * phi), py = b * Math.sin(phi) - a * Math.sin(k * phi);
+  return [px * Math.cos(beta) - py * Math.sin(beta), px * Math.sin(beta) + py * Math.cos(beta)];
+}
+function trainFast(th, time) {                   /* starts at A at rest */
+  const T = tunnels(th).tFast;
+  return hypo(th, th * (1 - Math.min(time, T) / T));
+}
+/* Cycloid below the chord AB, from A (u = 0) to B (u = 2 pi): the fastest curve under uniform gravity.
+   Here the train still moves under the Earth's gravity, so its travel time is integrated numerically. */
+function cycloidPoint(th, u) {
+  const c = 2 * R * Math.sin(th / 2), rho = c / (2 * PI);
+  return [rho * (u - Math.sin(u)) - c / 2, R * Math.cos(th / 2) - rho * (1 - Math.cos(u))];
+}
+const CYC_N = 2000;
+const cycU = q => PI * (1 - Math.cos(q));        /* u as a function of q in [0, pi]: steps cluster at the two ends, where the train is slow */
+let cyc = null;                                  /* { th, time[j] = time to reach u = cycU(pi j / CYC_N), total, depth } */
+function cycloid(th) {
+  if (cyc && cyc.th === th) return cyc;
+  const rho = R * Math.sin(th / 2) / PI, dq = PI / CYC_N, time = [0];
+  const ex = R * Math.sin(th / 2), ey = R * Math.cos(th / 2);
+  let r2min = R * R, qmin = 0;
+  for (let j = 0; j < CYC_N; j++) {              /* midpoint rule for  dt = ds / v,  ds = 2 rho sin(u / 2) du,  du = pi sin(q) dq */
+    const q = (j + 0.5) * dq, u = cycU(q), p = cycloidPoint(th, u);
+    const sx = u < PI ? -ex : ex;                /* nearer end E = (sx, ey):  R^2 - r^2 = (E - p).(E + p), free of cancellation */
+    const d2 = (sx - p[0]) * (sx + p[0]) + (ey - p[1]) * (ey + p[1]);
+    time.push(time[j] + 2 * rho * Math.sin(u / 2) * PI * Math.sin(q) * dq / (OMEGA * Math.sqrt(d2)));
+    const r2 = p[0] * p[0] + p[1] * p[1];
+    if (r2 < r2min) { r2min = r2; qmin = q; }
+  }
+  const r2At = q => { const p = cycloidPoint(th, cycU(q)); return p[0] * p[0] + p[1] * p[1]; };
+  let lo = qmin - dq, hi = qmin + dq;            /* refine the point nearest the centre between the neighbouring steps */
+  for (let i = 0; i < 60; i++) {
+    const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+    if (r2At(m1) < r2At(m2)) hi = m2; else lo = m1;
+  }
+  cyc = { th, time, total: time[CYC_N], depth: R - Math.sqrt(Math.min(r2min, r2At((lo + hi) / 2))) };
+  return cyc;
+}
+function trainCycloid(th, time) {
+  const c = cycloid(th), tt = Math.min(time, c.total);
+  let lo = 0, hi = CYC_N;                        /* largest lo with time[lo] <= tt */
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c.time[mid] <= tt) lo = mid; else hi = mid; }
+  const f = (tt - c.time[lo]) / (c.time[lo + 1] - c.time[lo]);
+  return cycloidPoint(th, cycU(PI * (lo + f) / CYC_N));
+}
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const cv = $("earth"), sSlider = $("s-slider"), playBtn = $("play");
+function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+let C = {};
+function refreshColors() {
+  C = { surface: cssVar("--surface-1"), earth: cssVar("--earth"), muted: cssVar("--muted"),
+        sec: cssVar("--text-secondary"), ink: cssVar("--text-primary"),
+        s1: cssVar("--series-1"), s2: cssVar("--series-2"), s3: cssVar("--series-3") };
+}
+const km = m => Math.round(m / 1000).toLocaleString("en-US") + " km";
+const minutes = sec => (sec / 60).toFixed(1) + " min";
+function fit(c, aspect) {
+  const w = c.clientWidth || c.width, h = Math.round(w * aspect);
+  const dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+function dot(ctx, px, py, r, fill, ring) {
+  ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * PI);
+  ctx.fillStyle = fill; ctx.fill();
+  if (ring) { ctx.lineWidth = 2; ctx.strokeStyle = ring; ctx.stroke(); }
+}
+function niceBelow(v) {                          /* largest of 1, 2, 5 x 10^k not above v */
+  const pow = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [5, 2, 1]) if (m * pow <= v * (1 + 1e-9)) return m * pow;
+  return pow;
+}
+
+/* ---------- drawing ---------- */
+function draw() {
+  const { ctx, w, h } = fit(cv, 1);
+  const th = s / R;
+
+  /* view: wide enough for both tunnels, never wider than the whole Earth */
+  const half = Math.min(1.15 * R, 1.24 * R * Math.sin(th / 2)), yc = R - 0.76 * half;
+  const sc = (w / 2) / half;
+  const X = x => w / 2 + x * sc, Y = y => h / 2 - (y - yc) * sc;
+  const ax = -R * Math.sin(th / 2), bx = -ax, ay = R * Math.cos(th / 2);
+
+  ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+  ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, 0, 2 * PI);
+  ctx.fillStyle = C.earth; ctx.fill();
+  ctx.strokeStyle = C.sec; ctx.lineWidth = 1.25; ctx.stroke();
+
+  /* route along the surface from A to B */
+  ctx.strokeStyle = C.s3; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, -PI / 2 - th / 2, -PI / 2 + th / 2, false); ctx.stroke();
+
+  /* centre of the Earth */
+  if (Y(0) < h - 6) {
+    dot(ctx, X(0), Y(0), 2.5, C.muted, null);
+    ctx.fillStyle = C.muted; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText("centre", X(0) + 7, Y(0));
+  }
+
+  /* cycloid and hypocycloid tunnels */
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = C.s1;
+  ctx.beginPath();
+  for (let j = 0; j <= 400; j++) {
+    const p = cycloidPoint(th, 2 * PI * j / 400);
+    if (j === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1]));
+  }
+  ctx.stroke();
+  ctx.strokeStyle = C.s2;
+  ctx.beginPath();
+  for (let j = 0; j <= 400; j++) {
+    const p = hypo(th, th * j / 400);
+    if (j === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1]));
+  }
+  ctx.stroke();
+
+  /* the two points */
+  dot(ctx, X(ax), Y(ay), 4.5, C.ink, C.surface);
+  dot(ctx, X(bx), Y(ay), 4.5, C.ink, C.surface);
+  ctx.fillStyle = C.ink; ctx.font = "italic 14px Georgia, serif"; ctx.textBaseline = "bottom";
+  ctx.textAlign = "right"; ctx.fillText("A", X(ax) - 6, Y(ay) - 4);
+  ctx.textAlign = "left"; ctx.fillText("B", X(bx) + 6, Y(ay) - 4);
+
+  /* trains */
+  const p1 = trainCycloid(th, t), p2 = trainFast(th, t);
+  dot(ctx, X(p1[0]), Y(p1[1]), 6, C.s1, C.surface);
+  dot(ctx, X(p2[0]), Y(p2[1]), 6, C.s2, C.surface);
+
+  /* scale bar */
+  const len = niceBelow(0.5 * half), px = len * sc;
+  ctx.strokeStyle = C.sec; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(12, h - 14); ctx.lineTo(12 + px, h - 14);
+  ctx.moveTo(12, h - 18); ctx.lineTo(12, h - 10); ctx.moveTo(12 + px, h - 18); ctx.lineTo(12 + px, h - 10); ctx.stroke();
+  ctx.fillStyle = C.sec; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.fillText(km(len), 12, h - 20);
+}
+
+/* ---------- update ---------- */
+function update() {
+  refreshColors();
+  const th = s / R, tn = tunnels(th), cy = cycloid(th);
+  $("s-val").textContent = km(s) + " (central angle " + (th * 180 / PI).toFixed(1) + "°)";
+  $("t-time").textContent = minutes(t);
+  $("t-cyc").textContent = minutes(cy.total) + ", " + km(cy.depth);
+  $("t-fast").textContent = minutes(tn.tFast) + ", " + km(tn.depthFast);
+  draw();
+}
+
+/* ---------- controls ---------- */
+function tEnd() { return cycloid(s / R).total; }  /* the cycloid train is the slower one */
+function stop() { running = false; last = null; playBtn.textContent = "▶ start the trains"; }
+function frame(now) {
+  if (!running) return;
+  if (last !== null) t += (now - last) / 1000 * tEnd() / RUN_SECONDS;
+  last = now;
+  if (t >= tEnd()) { t = tEnd(); stop(); }
+  update();
+  if (running) requestAnimationFrame(frame);
+}
+playBtn.addEventListener("click", () => {
+  if (running) { stop(); return; }
+  if (t >= tEnd()) t = 0;
+  running = true; last = null; playBtn.textContent = "❚❚ pause";
+  requestAnimationFrame(frame);
+});
+sSlider.addEventListener("input", () => { s = Number(sSlider.value) * 1000; t = 0; stop(); update(); });
+
+/* ---------- init ---------- */
+if (typeof renderMathInElement === "function") {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "\\(", right: "\\)", display: false }
+    ],
+    throwOnError: false
+  });
+}
+update();
+window.addEventListener("resize", update);
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+</script>
+</body>
+</html>

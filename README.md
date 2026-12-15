@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 53 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 54 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -10,6 +10,7 @@ A collection of 53 interactive, browser-based visualizations for teaching mathem
 | [Hyperbolic Paraboloid](https://so-okada.github.io/math_teaching_materials/hyperbolic_paraboloid.html) | Ruled Surfaces | Saddle surface, two families of rulings |
 | [Wave Ruled Surface](https://so-okada.github.io/math_teaching_materials/wave_ruled_surface.html) | Ruled Surfaces | Sinusoidal curves, phase shift, traveling waves |
 | [Brachistochrone](https://so-okada.github.io/math_teaching_materials/brachistochrone.html) | Calculus of Variations | Cycloid, fastest descent, variational problems |
+| [Brachistochrone Through the Earth](https://so-okada.github.io/math_teaching_materials/gravity_train_demo.html) | Calculus of Variations | Gravity train, hypocycloid, cycloid |
 | [Double Integral Visualizer](https://so-okada.github.io/math_teaching_materials/indefinite_integral.html) | Multivariable Calculus | Improper integrals, convergence criteria |
 | [Ellipse Billiard](https://so-okada.github.io/math_teaching_materials/ellipse_billiard.html) | Conic Sections | Focal properties, reflection law |
 | [Parabola](https://so-okada.github.io/math_teaching_materials/parabola.html) | Conic Sections | Focus, directrix, reflection of parallel rays |
@@ -147,6 +148,23 @@ This was solved independently by Johann Bernoulli, Newton, Leibniz, L'Hôpital, 
 - Drag endpoint to change geometry
 - Real-time race simulation with physics: $v = \sqrt{2gh}$
 - AI assistant for physics explanations (requires API key)
+
+---
+
+### [Brachistochrone Through the Earth](https://so-okada.github.io/math_teaching_materials/gravity_train_demo.html)
+**File:** `gravity_train_demo.html`
+
+A frictionless train falls through a tunnel between two points on the surface of a uniform-density Earth: the fastest tunnel, a hypocycloid, is raced against a cycloid tunnel.
+
+**Mathematical Background:**
+Inside a uniform-density Earth of radius $R$, gravity is proportional to the distance from the centre, and the fastest tunnel between two surface points at surface distance $s$ is a hypocycloid with travel time
+$$T_{\text{fastest}} = \sqrt{\frac{s\,(2\pi R - s)}{gR}}.$$
+The cycloid, which is fastest under uniform gravity, is nearly as fast for nearby points and slower for distant ones.
+
+**Controls:**
+- **Surface distance $s$**: 100 km to 20,015 km (antipodal points)
+- **Start the trains**: Race through both tunnels
+- Travel time and maximum depth of each tunnel
 
 ---
 
@@ -1209,6 +1227,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
 - `euler_formula_demo.html`: Uses KaTeX (CDN)
+- `gravity_train_demo.html`: Uses KaTeX (CDN)
 - `huygens_cycloidal_pendulum.html`: Uses MathJax (CDN)
 - `gabriels_horn.html`: Uses MathJax (CDN)
 
