@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 52 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 53 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -19,6 +19,7 @@ A collection of 52 interactive, browser-based visualizations for teaching mathem
 | [Inverse Matrices: A Food Calculator](https://so-okada.github.io/math_teaching_materials/inverse_matrices_food_calc.html) | Linear Algebra | Inverse matrix, determinant, adjugate, linear systems |
 | [Linear Transformations of the Plane](https://so-okada.github.io/math_teaching_materials/linear_transformations_of_the_plane.html) | Linear Algebra | Matrix as a map of the plane, column picture, rotation, shear, reflection, projection |
 | [Complex Multiplication on the Gauss Plane](https://so-okada.github.io/math_teaching_materials/complex_multiplication.html) | Complex Numbers | Polar form, rotation and scaling, 2×2 matrix representation |
+| [Euler's Formula](https://so-okada.github.io/math_teaching_materials/euler_formula_demo.html) | Complex Numbers | Exponential series, partial sums, unit circle |
 | [Stirling's Formula](https://so-okada.github.io/math_teaching_materials/stirling_formula.html) | Approximation Theory | Factorial, asymptotic analysis |
 | [Small World Network](https://so-okada.github.io/math_teaching_materials/smallworld.html) | Graph Theory | Watts-Strogatz model, six degrees of separation |
 | [PageRank](https://so-okada.github.io/math_teaching_materials/pagerank.html) | Graph Theory | Markov chains, eigenvector centrality |
@@ -329,6 +330,24 @@ so $|zw| = r|w|$ and $\mathrm{Arg}(zw) \equiv \mathrm{Arg} w + \theta \pmod{2\pi
 - **Presets**: $z = 1$, $i$, $-1$, $-i$, $2$, $\tfrac12$, $e^{i\pi/3}$, $1.5\,e^{i\pi/4}$, $1+i$
 - **Hover** to see any $w$ and its image $zw$, with moduli and arguments
 - Live readout of polar and rectangular forms, $z\cdot 1$, $z\cdot i$, and the $2\times2$ matrix
+
+---
+
+### [Euler's Formula](https://so-okada.github.io/math_teaching_materials/euler_formula_demo.html)
+**File:** `euler_formula_demo.html`
+
+The partial sums of the exponential series at $ix$, drawn as a path on the Gauss plane, spiral into the point $e^{ix}$ on the unit circle.
+
+**Mathematical Background:**
+For real $x$,
+$$e^{ix} = \sum_{k=0}^{\infty} \frac{(ix)^k}{k!} = \cos x + i\sin x.$$
+Each term is the previous one multiplied by $ix/k$: a quarter turn and a scaling by $|x|/k$.
+
+**Controls:**
+- **Angle $x$**: Slider from $-\pi$ to $\pi$, or drag on the plane
+- **Number of terms $n$**: 0–20, with animation
+- **Zoom in on $e^{ix}$**: Rescales the view to the last steps of the path
+- The partial sum $S_n(ix)$ written out term by term, with its value and the error
 
 ---
 
@@ -1190,6 +1209,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `shen_kuo_huiyuan_method_demo.html`: Uses KaTeX (CDN)
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
+- `euler_formula_demo.html`: Uses KaTeX (CDN)
 - `huygens_cycloidal_pendulum.html`: Uses MathJax (CDN)
 - `gabriels_horn.html`: Uses MathJax (CDN)
 
