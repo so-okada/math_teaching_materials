@@ -141,7 +141,7 @@
         <input type="range" id="x-slider" min="-3.141592653589793" max="3.141592653589793" step="any" value="1.0471975511965976">
       </div>
       <div class="paramrow">
-        <label for="n-slider">number of terms: \(k = 0, \dots, n\) with \(n =\) <b id="n-val"></b></label>
+        <label for="n-slider">terms \(k = 0, \dots, n\) with \(n =\) <b id="n-val"></b></label>
         <input type="range" id="n-slider" min="0" max="20" step="1" value="4">
       </div>
       <button id="play" type="button">▶ animate n</button>
@@ -273,7 +273,7 @@ function fit(cv, aspect) {
 }
 function niceStep(H) {
   const raw = H / 3, pow = Math.pow(10, Math.floor(Math.log10(raw)));
-  for (const m of [1, 2, 5, 10]) if (m * pow >= raw - 1e-12) return m * pow;
+  for (const m of [1, 2, 5, 10]) if (m * pow >= raw * (1 - 1e-9)) return m * pow;
   return 10 * pow;
 }
 function dot(ctx, px, py, r, fill, ring) {
@@ -327,7 +327,7 @@ function drawPlane() {
   if (zoom) {
     let d = 0;
     for (let j = Math.max(0, n - 1); j <= n + 1; j++) d = Math.max(d, Math.abs(P[j][0] - tr), Math.abs(P[j][1] - ti));
-    H = Math.min(H, Math.max(1.3 * d, 1e-13)); cr = tr; ci = ti;
+    H = Math.min(H, Math.max(1.3 * d, 1e-12)); cr = tr; ci = ti;
   }
   const pad = 26, s = (w / 2 - pad) / H, E = (w / 2) / s;
   const X = re => w / 2 + (re - cr) * s, Y = im => h / 2 - (im - ci) * s;
@@ -454,7 +454,6 @@ zoomBox.addEventListener("change", update);
 playBtn.addEventListener("click", () => {
   if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ animate n"; return; }
   playBtn.textContent = "❚❚ pause";
-  if (n >= NMAX) n = -1;
   timer = setInterval(() => {
     n = n >= NMAX ? 0 : n + 1;
     nSlider.value = String(n); update();

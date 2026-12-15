@@ -344,7 +344,7 @@ $$e^{ix} = \sum_{k=0}^{\infty} \frac{(ix)^k}{k!} = \cos x + i\sin x.$$
 
 **Controls:**
 - **Angle $x$**: Slider from $-\pi$ to $\pi$, or drag on the plane
-- **Number of terms $n$**: 0–20, with animation
+- **Terms $k = 0, \dots, n$**: $n$ from 0 to 20, with animation
 - **Zoom in on $e^{ix}$**: Rescales the view to the last steps of the path
 - The partial sum $S_n(ix)$ written out term by term, with its value and the error
 
