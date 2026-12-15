@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 51 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 52 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -43,6 +43,7 @@ A collection of 51 interactive, browser-based visualizations for teaching mathem
 | [Fundamental Theorem of Calculus](https://so-okada.github.io/math_teaching_materials/ftc_vertical.html) | Calculus | FTC Part 1, derivative of integral |
 | [Riemann Sum Quadrature](https://so-okada.github.io/math_teaching_materials/quadrature_xn.html) | Calculus | Numerical integration, convergence |
 | [Gabriel's Horn](https://so-okada.github.io/math_teaching_materials/gabriels_horn.html) | Calculus | Solid of revolution, improper integral, finite volume, divergent coating |
+| [Taylor Polynomials](https://so-okada.github.io/math_teaching_materials/taylor_polynomial_demo.html) | Calculus | Taylor polynomial, radius of convergence, approximation error |
 | [Newton's Method](https://so-okada.github.io/math_teaching_materials/newton_method.html) | Numerical Analysis | Root finding, tangent line iteration |
 | [Gradient Descent](https://so-okada.github.io/math_teaching_materials/gradient_descent.html) | Numerical Analysis | Steepest descent, learning rate, convergence |
 | [Napier's Number e](https://so-okada.github.io/math_teaching_materials/napier_number.html) | Analysis | Limit definition, series, compound interest |
@@ -853,6 +854,24 @@ which diverges as $L \to \infty$ for every fixed $t > 0$.
 - **Coating thickness $t$**: Radial thickness of the exterior coating
 - **Drag**: Rotate the 3D view
 - Log–log graph of both volumes against the cutoff
+
+---
+
+### [Taylor Polynomials](https://so-okada.github.io/math_teaching_materials/taylor_polynomial_demo.html)
+**File:** `taylor_polynomial_demo.html`
+
+Taylor polynomials $P_n$ morphing toward $f$ as the degree $n$ grows, with the interval of convergence shaded and the error plotted on a log scale.
+
+**Mathematical Background:**
+The degree-$n$ Taylor polynomial of $f$ centred at $a$ is
+$$P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x-a)^k.$$
+Inside $|x - a| < R$ the polynomials converge to $f$; for $1/(1+x^2)$ and $\arctan x$ the radius $R = \sqrt{1+a^2}$ is the distance from $a$ to the complex singularities $\pm i$.
+
+**Controls:**
+- **Function**: $\ln(1+x)$, $1/(1-x)$, $1/(1+x^2)$, $\arctan x$, $\sqrt{1+x}$, $e^x$, $\sin x$, $\cos x$
+- **Centre $a$**: Slider, or drag on the graph
+- **Degree $n$**: 0–40, with animation and a trail of earlier degrees
+- Hover readout of $f(x)$, $P_n(x)$, and the error
 
 ---
 

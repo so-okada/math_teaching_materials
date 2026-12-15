@@ -1,0 +1,519 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taylor Polynomials and the Radius of Convergence — Interactive Demo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:           #f9f9f7;
+    --surface-1:      #fcfcfb;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --grid:           #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-1:       #2a78d6;   /* the function f */
+    --series-2:       #eb6834;   /* Taylor polynomial P_n */
+    --series-3:       #1baf7a;   /* interval of convergence */
+    --danger:         #c8322b;   /* singularity */
+    --accent:         #2a78d6;
+    --font-ui:        system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page:           #0d0d0d;
+      --surface-1:      #1a1a19;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --grid:           #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --series-1:       #3987e5;
+      --series-2:       #d95926;
+      --series-3:       #199e70;
+      --danger:         #e0473f;
+      --accent:         #3987e5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font-family: var(--font-ui); line-height: 1.55;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .subtitle { color: var(--text-secondary); margin: 0 0 16px; font-size: 0.95rem; }
+  i, .ctrl i { font-family: Georgia, "Times New Roman", serif; }
+  .disp { text-align: center; font-size: 1.15rem; margin: 14px 0; font-variant-numeric: tabular-nums; }
+  .frac { display: inline-block; vertical-align: -0.9em; text-align: center; font-size: 0.85em; line-height: 1.25; margin: 0 2px; }
+  .frac > span { display: block; padding: 0 4px; }
+  .frac > span:last-child { border-top: 1.5px solid currentColor; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.02rem; margin: 0 0 2px; }
+  .hint { color: var(--text-muted); font-size: 0.82rem; margin: 0 0 10px; }
+  canvas { width: 100%; height: auto; display: block; touch-action: none; border-radius: 6px; }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin: 8px 0 6px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-secondary); }
+  .ctrl output { min-width: 3.2em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  input[type="range"] { accent-color: var(--series-2); width: 170px; }
+  select, button {
+    font: inherit; font-size: 0.88rem; color: var(--text-primary); background: var(--page);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+  label.chk { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-secondary); }
+  .formula {
+    background: var(--page); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; margin: 10px 0 0; font-size: 1.0rem; overflow-x: auto; font-variant-numeric: tabular-nums;
+  }
+  .legend { display: flex; gap: 16px; font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px; flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; opacity: 0.85; }
+  .lg-f::before  { background: var(--series-1); }
+  .lg-p::before  { background: var(--series-2); }
+  .lg-r::before  { background: var(--series-3); opacity: 0.4; }
+  .lg-s::before  { background: var(--danger); }
+  .rd { font-size: 0.92rem; color: var(--text-secondary); margin-top: 8px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+  .rd b { color: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Taylor Polynomials: Morphing Toward <i>f</i></h1></header>
+  <p class="subtitle">
+    The degree-<i>n</i> Taylor polynomial of <i>f</i> centred at <i>a</i> is
+  </p>
+  <p class="disp">
+    <i>P<sub>n</sub></i>(<i>x</i>) = <span style="font-size:1.4em;vertical-align:-0.15em">Σ</span><sub><i>k</i>=0</sub><sup><i>n</i></sup>
+    <span class="frac"><span><i>f</i><sup>(<i>k</i>)</sup>(<i>a</i>)</span><span><i>k</i>!</span></span> (<i>x</i> − <i>a</i>)<sup><i>k</i></sup>
+  </p>
+
+  <div class="card">
+    <h2>1. Choose <i>f</i>, the centre <i>a</i>, and the degree <i>n</i></h2>
+    <p class="hint">Press ▶ to animate <i>n</i>. Drag on the graph to move the centre <i>a</i>; the view re-centres when you let go.</p>
+    <div class="controls-row">
+      <label class="ctrl"><i>f</i>(<i>x</i>) =
+        <select id="fnSel">
+          <option value="ln">ln(1 + x)</option>
+          <option value="geo">1 / (1 − x)</option>
+          <option value="lor">1 / (1 + x²)</option>
+          <option value="atan">arctan x</option>
+          <option value="sqrt">√(1 + x)</option>
+          <option value="exp">eˣ</option>
+          <option value="sin">sin x</option>
+          <option value="cos">cos x</option>
+        </select>
+      </label>
+      <label class="ctrl"><i>a</i>
+        <input type="range" id="aSl" min="-3" max="3" step="0.05" value="0">
+        <output id="aOut">0</output>
+      </label>
+      <label class="ctrl"><i>n</i>
+        <input type="range" id="nSl" min="0" max="40" step="1" value="3">
+        <output id="nOut">3</output>
+      </label>
+      <button id="playBtn" class="primary" title="animate n">▶ animate <i>n</i></button>
+      <label class="chk"><input type="checkbox" id="ghostChk" checked> show earlier degrees (trail)</label>
+    </div>
+    <div class="formula" id="polyFormula"></div>
+    <div class="rd" id="radiusRd"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. The graph — <i>P<sub>n</sub></i> morphing toward <i>f</i></h2>
+    <canvas id="cvMain" width="1000" height="560" aria-label="Graph of f and its Taylor polynomial with the interval of convergence shaded"></canvas>
+    <div class="legend">
+      <span class="lg-f"><i>f</i>(<i>x</i>)</span>
+      <span class="lg-p"><i>P<sub>n</sub></i>(<i>x</i>)</span>
+      <span class="lg-r">|<i>x</i> − <i>a</i>| &lt; <i>R</i></span>
+      <span class="lg-s">bad point of <i>f</i> on the real line</span>
+    </div>
+    <div class="rd" id="hoverRd">Hover over the graph to read off <i>f</i>(<i>x</i>), <i>P<sub>n</sub></i>(<i>x</i>) and the error.</div>
+  </div>
+
+  <div class="card">
+    <h2>3. The error |<i>f</i>(<i>x</i>) − <i>P<sub>n</sub></i>(<i>x</i>)| on a log scale</h2>
+    <canvas id="cvErr" width="1000" height="300" aria-label="log10 of the error between f and its Taylor polynomial"></canvas>
+  </div>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">Back to Collection</a></p>
+
+<script>
+"use strict";
+
+/* ---------- function library ----------
+   coef(a,k) = f^(k)(a)/k!  (closed forms, so large n stays exact up to floating point)
+   R(a)      = radius of convergence at centre a (Infinity for entire functions)
+   sing      = real singularities to mark, [] if none on the real line
+   yr        = vertical range, either fixed [lo, hi] or a function of a
+*/
+function lorCoef(a, k) {                       /* 1/(1+x^2) = Im 1/(x−i):  (−1)^(k+1) r^−(k+1) sin((k+1)θ),  a−i = r e^{iθ} */
+  const r = Math.hypot(a, 1), th = Math.atan2(-1, a);
+  return (k % 2 ? 1 : -1) * Math.pow(r, -(k + 1)) * Math.sin((k + 1) * th);
+}
+function halfBinom(k) {                        /* binom(1/2, k) */
+  let b = 1;
+  for (let j = 0; j < k; j++) b *= (0.5 - j) / (j + 1);
+  return b;
+}
+function entireCoef(derivs) {                  /* derivs(a) = [f(a), f'(a), f''(a), f'''(a)] repeating with period 4 */
+  return (a, k) => { let c = derivs(a)[k % 4]; for (let j = 1; j <= k; j++) c /= j; return c; };
+}
+const FUNCS = {
+  ln:   { html: 'ln(1 + <i>x</i>)', f: x => x > -1 ? Math.log(1 + x) : NaN,
+          xr: [-3, 7], yr: [-4, 3], aMin: -0.9, aMax: 3, R: a => 1 + a, sing: [-1],
+          coef: (a, k) => k === 0 ? Math.log(1 + a) : (k % 2 ? 1 : -1) / (k * Math.pow(1 + a, k)) },
+  geo:  { html: '1 / (1 − <i>x</i>)', f: x => x === 1 ? NaN : 1 / (1 - x),
+          xr: [-5, 5], yr: [-6, 6], aMin: -3, aMax: 3, R: a => Math.abs(1 - a), sing: [1],
+          coef: (a, k) => Math.pow(1 - a, -(k + 1)) },
+  lor:  { html: '1 / (1 + <i>x</i>²)', f: x => 1 / (1 + x * x),
+          xr: [-6, 6], yr: [-1.2, 2.2], aMin: -3, aMax: 3, R: a => Math.hypot(1, a), sing: [],
+          coef: lorCoef },
+  atan: { html: 'arctan <i>x</i>', f: Math.atan,
+          xr: [-6, 6], yr: [-3, 3], aMin: -3, aMax: 3, R: a => Math.hypot(1, a), sing: [],
+          coef: (a, k) => k === 0 ? Math.atan(a) : lorCoef(a, k - 1) / k },
+  sqrt: { html: '√(1 + <i>x</i>)', f: x => x >= -1 ? Math.sqrt(1 + x) : NaN,
+          xr: [-3, 7], yr: [-1.5, 4], aMin: -0.9, aMax: 3, R: a => 1 + a, sing: [-1],
+          coef: (a, k) => halfBinom(k) * Math.pow(1 + a, 0.5 - k) },
+  exp:  { html: 'e<sup><i>x</i></sup>', f: Math.exp,
+          xr: [-6, 6], yr: a => [-4, Math.max(14, 2.5 * Math.exp(a))], aMin: -3, aMax: 3, R: () => Infinity, sing: [],
+          coef: (a, k) => { let c = Math.exp(a); for (let j = 1; j <= k; j++) c /= j; return c; } },
+  sin:  { html: 'sin <i>x</i>', f: Math.sin,
+          xr: [-12, 12], yr: [-2.6, 2.6], aMin: -3, aMax: 3, R: () => Infinity, sing: [],
+          coef: entireCoef(a => [Math.sin(a), Math.cos(a), -Math.sin(a), -Math.cos(a)]) },
+  cos:  { html: 'cos <i>x</i>', f: Math.cos,
+          xr: [-12, 12], yr: [-2.6, 2.6], aMin: -3, aMax: 3, R: () => Infinity, sing: [],
+          coef: entireCoef(a => [Math.cos(a), -Math.sin(a), -Math.cos(a), Math.sin(a)]) }
+};
+const NMAX = 40;
+
+/* ---------- state ---------- */
+let key = 'ln', a = 0, n = 3;
+let coefs = [];
+let hoverX = null;
+let timer = null;
+let S = 1;                                     /* text/line scale: > 1 on narrow screens so labels stay readable */
+let M = { l: 70, r: 18, t: 18, b: 44 };
+function fitCanvases() {
+  const w = cvMain.getBoundingClientRect().width || 1000;
+  S = Math.max(1, Math.min(2.4, 620 / w));
+  M = { l: 70 * S, r: 18, t: 22 * S, b: 46 * S };
+  cvMain.height = S > 1.3 ? 800 : 560;         /* taller aspect on phones */
+  cvErr.height  = S > 1.3 ? 460 : 300;
+}
+
+/* ---------- palette ---------- */
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+let C = {};
+function refreshColors() {
+  C = { surface: cssVar('--surface-1'), grid: cssVar('--grid'), baseline: cssVar('--baseline'),
+        muted: cssVar('--text-muted'), ink: cssVar('--text-primary'),
+        s1: cssVar('--series-1'), s2: cssVar('--series-2'), s3: cssVar('--series-3'), danger: cssVar('--danger') };
+}
+refreshColors();
+if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { refreshColors(); updateAll(); });
+function withAlpha(hex, al) {
+  const v = parseInt(hex.slice(1), 16);
+  return 'rgba(' + (v >> 16) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + al + ')';
+}
+
+/* ---------- Taylor machinery ---------- */
+function buildCoefs() {
+  const F = FUNCS[key];
+  coefs = [];
+  for (let k = 0; k <= NMAX; k++) coefs.push(F.coef(a, k));
+}
+function P(x, deg) {                           /* Horner in t = x − a */
+  const t = x - a;
+  let s = 0;
+  for (let k = deg; k >= 0; k--) s = s * t + coefs[k];
+  return s;
+}
+
+/* ---------- formatting ---------- */
+const minus = s => s.replace(/-/g, '−');
+function fmt(v, d) {
+  if (!Number.isFinite(v)) return v === Infinity ? '∞' : '—';
+  if (Math.abs(v) >= 1e5 || (Math.abs(v) < 1e-4 && v !== 0)) return minus(v.toExponential(d === undefined ? 2 : d).replace('e+', 'e'));
+  const r = v.toFixed(d === undefined ? 3 : d);
+  return minus(/^-0(\.0+)?$/.test(r) ? r.slice(1) : r);
+}
+function fmtTick(v) { const r = (Math.round(v * 100) / 100).toString(); return minus(r === '-0' ? '0' : r); }
+function fmtCoef(v) {                           /* short |coefficient| for the formula line */
+  const av = Math.abs(v);
+  if (av === 0) return '0';
+  if (av >= 1000 || av < 0.001) return minus(av.toExponential(2).replace('e+', 'e'));
+  if (av >= 100) return av.toFixed(1);
+  return av.toFixed(3).replace(/\.?0+$/, '');
+}
+function polyHtml() {
+  const F = FUNCS[key];
+  let s = '<i>P</i><sub>' + n + '</sub>(<i>x</i>) = ';
+  const shown = Math.min(n, 5);
+  const tx = a === 0 ? '<i>x</i>' : '(<i>x</i> ' + (a < 0 ? '+ ' + fmtTick(-a) : '− ' + fmtTick(a)) + ')';
+  let first = true;
+  for (let k = 0; k <= shown; k++) {
+    const c = coefs[k];
+    if (!Number.isFinite(c)) return '<i>P<sub>n</sub></i> is undefined here (<i>a</i> sits on a bad point of <i>f</i>).';
+    if (Math.abs(c) < 1e-15) continue;
+    const sign = c < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + ');
+    const mag = fmtCoef(c);
+    const term = k === 0 ? mag : (mag === '1' ? '' : mag + ' ') + tx + (k === 1 ? '' : '<sup>' + k + '</sup>');
+    s += sign + term;
+    first = false;
+  }
+  if (first) s += '0';
+  if (n > shown) {
+    const cn = coefs[n];
+    const mag = fmtCoef(cn);
+    s += ' + … ' + (cn < 0 ? '− ' : '+ ') + (mag === '1' ? '' : mag + ' ') + tx + '<sup>' + n + '</sup>';
+  }
+  return s + '&nbsp;&nbsp;&nbsp;<span style="color:var(--text-muted);font-size:0.85em">(centre <i>a</i> = ' + fmtTick(a) + ', &nbsp;<i>f</i> = ' + F.html + ')</span>';
+}
+
+/* ---------- drawing helpers ---------- */
+function niceStep(range) {
+  const raw = range / 8, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 5, 10]) if (m * pow >= raw) return m * pow;
+  return 10 * pow;
+}
+function makeMap(cv, xr, yr) {
+  const pw = cv.width - M.l - M.r, ph = cv.height - M.t - M.b;
+  return { px: x => M.l + (x - xr[0]) / (xr[1] - xr[0]) * pw,
+           py: y => M.t + ph - (y - yr[0]) / (yr[1] - yr[0]) * ph, pw, ph };
+}
+function drawFrame(cv, xr, yr, yLab, yTickFmt) {
+  const ctx = cv.getContext('2d'), mp = makeMap(cv, xr, yr);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = C.surface; ctx.fillRect(0, 0, cv.width, cv.height);
+  const xs = niceStep(xr[1] - xr[0]), ys = niceStep(yr[1] - yr[0]);
+  ctx.lineWidth = 1 * S; ctx.font = (17 * S) + 'px system-ui, sans-serif';
+  for (let v = Math.ceil(xr[0] / xs) * xs; v <= xr[1] + 1e-9; v += xs) {
+    const p = mp.px(v);
+    ctx.strokeStyle = Math.abs(v) < xs / 2 ? C.baseline : C.grid;
+    ctx.beginPath(); ctx.moveTo(p, M.t); ctx.lineTo(p, M.t + mp.ph); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(fmtTick(v), p, M.t + mp.ph + 6 * S);
+  }
+  for (let v = Math.ceil(yr[0] / ys) * ys; v <= yr[1] + 1e-9; v += ys) {
+    const p = mp.py(v);
+    ctx.strokeStyle = Math.abs(v) < ys / 2 ? C.baseline : C.grid;
+    ctx.beginPath(); ctx.moveTo(M.l, p); ctx.lineTo(M.l + mp.pw, p); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(yTickFmt ? yTickFmt(v) : fmtTick(v), M.l - 7 * S, p);
+  }
+  ctx.fillStyle = C.muted; ctx.font = 'italic ' + (19 * S) + 'px Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('x', M.l + mp.pw / 2, M.t + mp.ph + 25 * S);
+  ctx.save(); ctx.translate(14 * S, M.t + mp.ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(yLab, 0, 0); ctx.restore();
+  return { ctx, mp };
+}
+function drawBandAndMarks(ctx, mp, xr) {
+  const F = FUNCS[key], R = F.R(a);
+  if (Number.isFinite(R) && R > 0) {
+    const l = Math.max(xr[0], a - R), r = Math.min(xr[1], a + R);
+    if (r > l) { ctx.fillStyle = withAlpha(C.s3, 0.13); ctx.fillRect(mp.px(l), M.t, mp.px(r) - mp.px(l), mp.ph); }
+    ctx.strokeStyle = C.s3; ctx.lineWidth = 2 * S; ctx.setLineDash([7, 6]);
+    for (const e of [a - R, a + R]) if (e >= xr[0] && e <= xr[1]) {
+      ctx.beginPath(); ctx.moveTo(mp.px(e), M.t); ctx.lineTo(mp.px(e), M.t + mp.ph); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  } else if (R === Infinity) {
+    ctx.fillStyle = withAlpha(C.s3, 0.07); ctx.fillRect(M.l, M.t, mp.pw, mp.ph);
+  }
+  /* real singularities */
+  ctx.strokeStyle = C.danger; ctx.lineWidth = 2.5 * S;
+  for (const s of F.sing) if (s >= xr[0] && s <= xr[1]) {
+    ctx.beginPath(); ctx.moveTo(mp.px(s), M.t); ctx.lineTo(mp.px(s), M.t + mp.ph); ctx.stroke();
+  }
+  /* centre a */
+  ctx.strokeStyle = C.baseline; ctx.lineWidth = 1.5 * S; ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.moveTo(mp.px(a), M.t); ctx.lineTo(mp.px(a), M.t + mp.ph); ctx.stroke();
+  ctx.setLineDash([]);
+}
+function plotCurve(ctx, mp, xr, yr, fn, color, width) {
+  ctx.strokeStyle = color; ctx.lineWidth = width * S; ctx.setLineDash([]);
+  ctx.beginPath();
+  let started = false, prev = 0;
+  const N = 1000, span = yr[1] - yr[0];
+  for (let i = 0; i <= N; i++) {
+    const x = xr[0] + (xr[1] - xr[0]) * i / N;
+    let y = fn(x);
+    if (!Number.isFinite(y)) { started = false; continue; }
+    y = Math.max(yr[0] - 2 * span, Math.min(yr[1] + 2 * span, y));   /* clamp so huge values still draw an edge line */
+    if (started && Math.abs(y - prev) > 3.5 * span) started = false;  /* jump between the two clamps = a pole: break the path */
+    const px = mp.px(x), py = mp.py(y);
+    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    prev = y;
+  }
+  ctx.stroke();
+}
+
+/* ---------- visible ranges ---------- */
+let frozenXR = null;                           /* while dragging a, the view is held still so the pointer and a stay in step */
+function curXR() {                             /* always show the interval of convergence plus room on both sides */
+  if (frozenXR) return frozenXR;
+  const F = FUNCS[key], R = F.R(a);
+  if (!Number.isFinite(R) || !(R > 0)) return F.xr;
+  const w = Math.max(1.7 * R, 0.5);
+  return [a - w, a + w];
+}
+function curYR() { const y = FUNCS[key].yr; return typeof y === 'function' ? y(a) : y; }
+
+/* ---------- main canvas ---------- */
+const cvMain = document.getElementById('cvMain');
+const cvErr  = document.getElementById('cvErr');
+function trailAlpha(k) { return 0.08 + 0.32 * (k - n + 9) / 9; }
+function drawMain() {
+  const F = FUNCS[key], xr = curXR(), yr = curYR();
+  const { ctx, mp } = drawFrame(cvMain, xr, yr, 'y');
+  ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, mp.pw, mp.ph); ctx.clip();
+  drawBandAndMarks(ctx, mp, xr);
+  if (document.getElementById('ghostChk').checked)
+    for (let k = Math.max(0, n - 8); k < n; k++) plotCurve(ctx, mp, xr, yr, x => P(x, k), withAlpha(C.s2, trailAlpha(k)), 1.5);
+  plotCurve(ctx, mp, xr, yr, F.f, C.s1, 3.5);
+  plotCurve(ctx, mp, xr, yr, x => P(x, n), C.s2, 3);
+  /* centre point */
+  const fa = F.f(a);
+  if (Number.isFinite(fa)) {
+    ctx.beginPath(); ctx.arc(mp.px(a), mp.py(fa), 8 * S, 0, 2 * Math.PI);
+    ctx.fillStyle = C.ink; ctx.fill(); ctx.lineWidth = 2.5 * S; ctx.strokeStyle = C.surface; ctx.stroke();
+  }
+  /* hover */
+  if (hoverX !== null) {
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1 * S; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(mp.px(hoverX), M.t); ctx.lineTo(mp.px(hoverX), M.t + mp.ph); ctx.stroke(); ctx.setLineDash([]);
+    const yf = F.f(hoverX), yp = P(hoverX, n);
+    for (const [y, col] of [[yf, C.s1], [yp, C.s2]]) if (Number.isFinite(y) && y >= yr[0] && y <= yr[1]) {
+      ctx.beginPath(); ctx.arc(mp.px(hoverX), mp.py(y), 6 * S, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill();
+    }
+  }
+  ctx.restore();
+  /* labels for a and a ± R */
+  ctx.fillStyle = C.ink; ctx.font = 'italic ' + (18 * S) + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('a', mp.px(a), M.t - 2);
+  const R = F.R(a);
+  ctx.fillStyle = C.s3; ctx.font = (15 * S) + 'px system-ui, sans-serif';
+  if (Number.isFinite(R) && R > 0) {
+    if (a - R >= xr[0]) ctx.fillText('a − R', mp.px(a - R), M.t - 2);
+    if (a + R <= xr[1]) ctx.fillText('a + R', mp.px(a + R), M.t - 2);
+  } else if (R === Infinity) { ctx.textAlign = 'right'; ctx.fillText('R = ∞', M.l + mp.pw - 6, M.t - 2); }
+}
+
+/* ---------- error canvas ---------- */
+function drawErr() {
+  const F = FUNCS[key], xr = curXR(), yr = [-16, 4];
+  const { ctx, mp } = drawFrame(cvErr, xr, yr, 'error', v => '10' + supDigits(v));
+  ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, mp.pw, mp.ph); ctx.clip();
+  drawBandAndMarks(ctx, mp, xr);
+  const errFn = deg => x => { const e = Math.abs(F.f(x) - P(x, deg)); return e === 0 ? -16 : Math.log10(e); };
+  if (document.getElementById('ghostChk').checked)
+    for (let k = Math.max(0, n - 8); k < n; k++) plotCurve(ctx, mp, xr, yr, errFn(k), withAlpha(C.s2, trailAlpha(k)), 1.5);
+  plotCurve(ctx, mp, xr, yr, errFn(n), C.s2, 3);
+  if (hoverX !== null) {
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1 * S; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(mp.px(hoverX), M.t); ctx.lineTo(mp.px(hoverX), M.t + mp.ph); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+function supDigits(v) {
+  const map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  return String(Math.round(v)).split('').map(ch => map[ch] || ch).join('');
+}
+
+/* ---------- UI ---------- */
+const fnSel = document.getElementById('fnSel'), aSl = document.getElementById('aSl'), nSl = document.getElementById('nSl');
+function applyFn() {
+  const F = FUNCS[key];
+  aSl.min = F.aMin; aSl.max = F.aMax;
+  a = Math.min(F.aMax, Math.max(F.aMin, a));
+  aSl.value = a;
+}
+fnSel.addEventListener('change', () => { key = fnSel.value; applyFn(); updateAll(); });
+aSl.addEventListener('input', () => { a = Number(aSl.value); updateAll(); });
+nSl.addEventListener('input', () => { n = Number(nSl.value); updateAll(); });
+document.getElementById('ghostChk').addEventListener('change', updateAll);
+const playBtn = document.getElementById('playBtn');
+playBtn.addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; playBtn.innerHTML = '▶ animate <i>n</i>'; return; }
+  playBtn.innerHTML = '❚❚ pause';
+  if (n >= NMAX) n = 0;
+  timer = setInterval(() => {
+    n++;
+    if (n > NMAX) n = 0;
+    nSl.value = n; updateAll();
+  }, 220);
+});
+
+/* drag on the main canvas moves a; hover reads values */
+(function attach() {
+  let drag = false;
+  const toX = ev => {
+    const r = cvMain.getBoundingClientRect(), xr = curXR();
+    const px = (ev.clientX - r.left) * (cvMain.width / r.width);
+    return xr[0] + (px - M.l) / (cvMain.width - M.l - M.r) * (xr[1] - xr[0]);
+  };
+  const setA = ev => {
+    const F = FUNCS[key];
+    a = Math.round(Math.min(F.aMax, Math.max(F.aMin, toX(ev))) * 20) / 20; aSl.value = a;
+  };
+  cvMain.style.cursor = 'ew-resize';
+  cvMain.addEventListener('pointerdown', ev => { drag = true; frozenXR = curXR(); cvMain.setPointerCapture(ev.pointerId); setA(ev); updateAll(); });
+  cvMain.addEventListener('pointermove', ev => {
+    if (drag) setA(ev);
+    const x = toX(ev), xr = curXR();
+    hoverX = (x >= xr[0] && x <= xr[1]) ? x : null;
+    updateAll();
+  });
+  const end = () => { if (!drag && !frozenXR) return; drag = false; frozenXR = null; updateAll(); };   /* release: re-centre the view on a */
+  cvMain.addEventListener('pointerleave', () => { hoverX = null; if (!drag) updateAll(); });
+  cvMain.addEventListener('pointerup', end); cvMain.addEventListener('pointercancel', end);
+})();
+
+/* ---------- main update ---------- */
+function updateAll() {
+  const F = FUNCS[key];
+  buildCoefs();
+  document.getElementById('aOut').textContent = fmtTick(a);
+  document.getElementById('nOut').textContent = n;
+  document.getElementById('polyFormula').innerHTML = polyHtml();
+  const R = F.R(a);
+  let rd;
+  if (R === Infinity) rd = 'Radius of convergence <b><i>R</i> = ∞</b>: the Taylor series converges to <i>f</i> for every <i>x</i>.';
+  else if (!(R > 0)) rd = '<b><i>R</i> = 0</b>: the centre sits on the bad point — <i>f</i> has no derivatives there, so there is no Taylor polynomial.';
+  else rd = 'Radius of convergence <b><i>R</i> = ' + fmt(R, 3) + '</b>';
+  document.getElementById('radiusRd').innerHTML = rd;
+  drawMain();
+  drawErr();
+  if (hoverX !== null) {
+    const fx = F.f(hoverX), px = R > 0 ? P(hoverX, n) : NaN, e = Math.abs(fx - px);
+    const show = (v, d) => Number.isFinite(v) ? fmt(v, d) : 'not defined';
+    const inside = Number.isFinite(R) ? (Math.abs(hoverX - a) < R ? 'inside' : 'outside') : 'inside';
+    document.getElementById('hoverRd').innerHTML =
+      '<i>x</i> = <b>' + fmt(hoverX, 3) + '</b> (' + inside + ' the interval |<i>x</i> − <i>a</i>| &lt; <i>R</i>): &nbsp;<i>f</i>(<i>x</i>) = <b>' + show(fx, 4) +
+      '</b>, &nbsp;<i>P</i><sub>' + n + '</sub>(<i>x</i>) = <b>' + show(px, 4) + '</b>, &nbsp;error = <b>' + show(e, 3) + '</b>';
+  } else {
+    document.getElementById('hoverRd').innerHTML = 'Hover over the graph to read off <i>f</i>(<i>x</i>), <i>P<sub>n</sub></i>(<i>x</i>) and the error.';
+  }
+}
+
+/* ---------- init ---------- */
+applyFn();
+fitCanvases();
+updateAll();
+window.addEventListener('resize', () => { fitCanvases(); updateAll(); });
+</script>
+</body>
+</html>
