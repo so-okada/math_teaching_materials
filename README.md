@@ -341,7 +341,6 @@ The partial sums of the exponential series at $ix$, drawn as a path on the Gauss
 **Mathematical Background:**
 For real $x$,
 $$e^{ix} = \sum_{k=0}^{\infty} \frac{(ix)^k}{k!} = \cos x + i\sin x.$$
-Each term is the previous one multiplied by $ix/k$: a quarter turn and a scaling by $|x|/k$.
 
 **Controls:**
 - **Angle $x$**: Slider from $-\pi$ to $\pi$, or drag on the plane
