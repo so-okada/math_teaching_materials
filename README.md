@@ -157,8 +157,9 @@ This was solved independently by Johann Bernoulli, Newton, Leibniz, L'Hôpital, 
 A frictionless train falls through a tunnel between two points on the surface of a uniform-density Earth: the fastest tunnel, a hypocycloid, is raced against a cycloid tunnel.
 
 **Mathematical Background:**
-Inside a uniform-density Earth of radius $R$, gravity is proportional to the distance from the centre, and the fastest tunnel between two surface points at surface distance $s$ is a hypocycloid with travel time
+Inside a uniform-density Earth of radius $R$, gravity is proportional to the distance from the centre, and the fastest tunnel between two surface points is a hypocycloid with travel time
 $$T_{\text{fastest}} = \sqrt{\frac{s\,(2\pi R - s)}{gR}}.$$
+Here $s$ is the distance between the two points along the surface, $2\pi R - s$ is the distance the other way around the Earth, and $g$ is the gravitational acceleration at the surface.
 The cycloid, which is fastest under uniform gravity, is nearly as fast for nearby points and slower for distant ones.
 
 **Controls:**
