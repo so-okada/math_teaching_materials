@@ -158,7 +158,7 @@ A frictionless train falls through a tunnel between two points on the surface of
 
 **Mathematical Background:**
 Inside a uniform-density Earth of radius $R$, gravity is proportional to the distance from the centre, and the fastest tunnel between two surface points at surface distance $s$ is a hypocycloid with travel time
-$$T_{\text{fastest}} = \sqrt{\frac{s\,(2\pi R - s)}{gR}}.$$
+$$T_{\text{fastest}} = \sqrt{\frac{s(2\pi R - s)}{gR}}.$$
 The cycloid, which is fastest under uniform gravity, is nearly as fast for nearby points and slower for distant ones.
 
 **Controls:**
