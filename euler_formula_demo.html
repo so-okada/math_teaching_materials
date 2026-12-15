@@ -1,0 +1,494 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euler's Formula — Interactive Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;  /* real part, cos x      */
+    --series-2: #eb6834;  /* imaginary part, sin x */
+    --series-3: #1baf7a;  /* e^{ix} and the arc x  */
+    --accent: #2a78d6;
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --accent: #3987e5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body.viz-root {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  header .sub { color: var(--text-secondary); font-size: 0.95rem; margin: 0 0 20px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .grid2 { display: grid; grid-template-columns: minmax(360px, 1.4fr) 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  canvas { width: 100%; height: auto; display: block; touch-action: none; }
+  #plane { cursor: grab; aspect-ratio: 1 / 1; }
+
+  .formula-hero { text-align: center; font-size: 1.12rem; padding: 8px 0 0; }
+  .sum-line { font-size: 0.98rem; margin: 0 0 12px; min-height: 5.6em; font-variant-numeric: tabular-nums; }
+
+  #play {
+    font: inherit; font-size: 0.85rem;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--baseline);
+    border-radius: 999px;
+    padding: 3px 13px;
+    cursor: pointer;
+  }
+  #play:hover { border-color: var(--accent); }
+
+  .chk { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font-size: 0.85rem; color: var(--text-secondary); }
+
+  .paramrow { margin-bottom: 10px; }
+  .paramrow label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2px; }
+  .paramrow label b { color: var(--text-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .paramrow input[type=range] { width: 100%; }
+  #x-slider { accent-color: var(--series-3); }
+  #n-slider { accent-color: var(--series-1); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .tile {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    background: var(--surface-1);
+  }
+  .tile .k { font-size: 0.78rem; color: var(--muted); }
+  .tile .v { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .tile.wide { grid-column: 1 / -1; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--text-secondary); margin: 8px 0 0; }
+
+  h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  .charttitle { font-size: 0.95rem; margin: 0 0 2px; }
+  .chartsub { font-size: 0.82rem; color: var(--muted); margin: 0 0 8px; }
+
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>Euler's Formula</h1>
+  <p class="sub">For real \(x\), the partial sums of the exponential series at \(ix\) spiral into the point \(\cos x + i\sin x\) on the unit circle.</p>
+</header>
+
+<!-- ============ Interactive demo ============ -->
+<section class="panel">
+  <div class="formula-hero">
+    $$ e^{ix} \;=\; \sum_{k=0}^{\infty} \frac{(ix)^k}{k!} \;=\; \cos x + i\sin x $$
+  </div>
+  <div class="sum-line" id="sum-line"></div>
+
+  <div class="grid2">
+    <div>
+      <p class="charttitle">Partial sums \(S_n(ix)\) on the Gauss plane</p>
+      <p class="chartsub">Drag on the plane to change \(x\).</p>
+      <canvas id="plane" width="460" height="460" aria-label="Gauss plane with the unit circle, the point e to the i x, and the path of partial sums of the exponential series"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--series-1)"></span>real terms (even \(k\))</span>
+        <span><span class="dot" style="background:var(--series-2)"></span>imaginary terms (odd \(k\))</span>
+        <span><span class="dot" style="background:var(--series-3)"></span>\(e^{ix}\) and the arc of length \(|x|\)</span>
+      </div>
+    </div>
+    <div>
+      <div class="paramrow">
+        <label for="x-slider">angle \(x\) (radians) &nbsp; <b id="x-val"></b></label>
+        <input type="range" id="x-slider" min="-3.141592653589793" max="3.141592653589793" step="any" value="1.0471975511965976">
+      </div>
+      <div class="paramrow">
+        <label for="n-slider">terms \(k = 0, \dots, n\) with \(n =\) <b id="n-val"></b></label>
+        <input type="range" id="n-slider" min="0" max="20" step="1" value="4">
+      </div>
+      <button id="play" type="button">▶ animate n</button>
+      <label class="chk"><input type="checkbox" id="zoom"> zoom in on \(e^{ix}\)</label>
+
+      <div class="tiles">
+        <div class="tile wide">
+          <div class="k">partial sum \(S_n(ix) = \sum_{k=0}^{n} \frac{(ix)^k}{k!}\)</div>
+          <div class="v" id="t-sum"></div>
+        </div>
+        <div class="tile wide">
+          <div class="k"><span class="dot" style="background:var(--series-3)"></span>\(\cos x + i\sin x\)</div>
+          <div class="v" id="t-exact"></div>
+        </div>
+        <div class="tile wide">
+          <div class="k">error \(|e^{ix} - S_n(ix)|\)</div>
+          <div class="v" id="t-err"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/">Back to Collection</a></p>
+
+<script>
+"use strict";
+
+/* ---------- state ---------- */
+const NMAX = 20;
+const PI = Math.PI;
+let x = PI / 3, n = 4, timer = null;
+
+const $ = id => document.getElementById(id);
+const plane = $("plane");
+const xSlider = $("x-slider"), nSlider = $("n-slider"), playBtn = $("play"), zoomBox = $("zoom");
+
+/* ---------- series ---------- */
+/* terms(t, m)[k] = (it)^k / k!  as [re, im];  each term is the previous one times  i t / k */
+function terms(t, m) {
+  const out = [[1, 0]];
+  let re = 1, im = 0;
+  for (let k = 1; k <= m; k++) {
+    const r2 = -im * t / k, i2 = re * t / k;
+    re = r2; im = i2;
+    out.push([re, im]);
+  }
+  return out;
+}
+function partial(t, m) {                         /* S_m(it) */
+  let sr = 0, si = 0;
+  for (const [a, b] of terms(t, m)) { sr += a; si += b; }
+  return [sr, si];
+}
+function halfWidth(t) {                          /* view half-width: fits every partial sum up to NMAX, so it depends on x only */
+  let sr = 0, si = 0, mx = 1;
+  for (const [a, b] of terms(t, NMAX)) { sr += a; si += b; mx = Math.max(mx, Math.abs(sr), Math.abs(si)); }
+  return Math.max(1.5, 1.15 * mx);
+}
+
+/* ---------- colors ---------- */
+function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+let C = {};
+function refreshColors() {
+  C = { surface: cssVar("--surface-1"), grid: cssVar("--grid"), baseline: cssVar("--baseline"),
+        muted: cssVar("--muted"), sec: cssVar("--text-secondary"), ink: cssVar("--text-primary"),
+        s1: cssVar("--series-1"), s2: cssVar("--series-2"), s3: cssVar("--series-3") };
+}
+
+/* ---------- formatting ---------- */
+function fix(v, d) {
+  const r = v.toFixed(d === undefined ? 4 : d);
+  return /^-0(\.0+)?$/.test(r) ? r.slice(1) : r;
+}
+function texComplex(re, im) {
+  const b = fix(Math.abs(im));
+  const neg = im < 0 && Number(b) !== 0;
+  return fix(re) + (neg ? " - " : " + ") + b + "\\,i";
+}
+function texSci(v) {
+  if (v === 0) return "0";
+  if (v >= 1e-3) return fix(v);
+  const parts = v.toExponential(2).split("e");
+  return parts[0] + "\\times 10^{" + Number(parts[1]) + "}";
+}
+function sumTex(T) {                              /* S_n(ix) written out: symbols, then the values at the current x */
+  const ks = [];
+  if (n <= 7) for (let k = 0; k <= n; k++) ks.push(k);
+  else { for (let k = 0; k <= 5; k++) ks.push(k); ks.push(-1); ks.push(n); }   /* -1 stands for the dots */
+  let sym = "", num = "";
+  for (const k of ks) {
+    if (k < 0) { sym += " + \\cdots"; num += " + \\cdots"; continue; }
+    const odd = k % 2 === 1, v = odd ? T[k][1] : T[k][0];
+    const body = k === 0 ? "1" : k === 1 ? "ix" : (odd ? "i\\," : "") + "\\frac{x^{" + k + "}}{" + k + "!}";
+    const mag = v !== 0 && Math.abs(v) < 5e-5 ? texSci(Math.abs(v)) : fix(Math.abs(v));
+    const neg = v < 0;
+    sym += (k % 4 >= 2 ? " - " : k === 0 ? "" : " + ") + body;
+    num += (neg ? " - " : k === 0 ? "" : " + ") + mag + (odd ? "\\,i" : "");
+  }
+  return "\\begin{aligned} S_{" + n + "}(ix) &= " + sym + " \\\\ &= " + num + " \\end{aligned}";
+}
+function setTex(el, tex, display) {
+  if (window.katex) window.katex.render(tex, el, { throwOnError: false, displayMode: !!display });
+  else el.textContent = tex;
+}
+const SUP = { 2: "²", 3: "³" };
+function stepText(v) {                           /* grid step such as 0.5 or 2×10⁻⁵ */
+  const e = Math.floor(Math.log10(v) + 1e-9), m = Math.round(v / Math.pow(10, e));
+  if (e >= -2) return String(Number((m * Math.pow(10, e)).toPrecision(1)));
+  const sup = String(e).split("").map(ch => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(ch)]).join("");
+  return (m === 1 ? "" : m + "×") + "10" + sup;
+}
+function tickText(v) { return (Math.round(v * 100) / 100).toString().replace("-", "−"); }
+
+/* ---------- canvas helpers ---------- */
+function fit(cv, aspect) {
+  const w = cv.clientWidth || cv.width, h = Math.round(w * aspect);
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+function niceStep(H) {
+  const raw = H / 3, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 5, 10]) if (m * pow >= raw * (1 - 1e-9)) return m * pow;
+  return 10 * pow;
+}
+function dot(ctx, px, py, r, fill, ring) {
+  ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * PI);
+  ctx.fillStyle = fill; ctx.fill();
+  if (ring) { ctx.lineWidth = 2; ctx.strokeStyle = ring; ctx.stroke(); }
+}
+function clipSeg(x0, y0, x1, y1, w, h) {          /* Liang–Barsky: the part of a segment inside the canvas (plus a margin) */
+  const dx = x1 - x0, dy = y1 - y0, m = 20;
+  const p = [-dx, dx, -dy, dy], q = [x0 + m, w + m - x0, y0 + m, h + m - y0];
+  let t0 = 0, t1 = 1;
+  for (let j = 0; j < 4; j++) {
+    if (p[j] === 0) { if (q[j] < 0) return null; continue; }
+    const r = q[j] / p[j];
+    if (p[j] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+    else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy, t1 === 1];
+}
+function arrow(ctx, x0, y0, x1, y1, color, head) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.25; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  if (!head || len < 12) return;
+  const ux = (x1 - x0) / len, uy = (y1 - y0) / len, a = 8, b = 3.6;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - a * ux - b * uy, y1 - a * uy + b * ux);
+  ctx.lineTo(x1 - a * ux + b * uy, y1 - a * uy - b * ux);
+  ctx.closePath(); ctx.fill();
+}
+
+function script(ctx, base, small, dy, px, py, color) {   /* base with a small raised (dy < 0) or lowered (dy > 0) script */
+  ctx.fillStyle = color; ctx.textBaseline = "middle";
+  ctx.font = "italic 14px Georgia, serif"; ctx.textAlign = "right"; ctx.fillText(base, px, py);
+  ctx.font = "italic 10px Georgia, serif"; ctx.textAlign = "left"; ctx.fillText(small, px + 1, py + dy);
+}
+
+/* ---------- Gauss plane ---------- */
+let planeMap = null;                             /* screen position of the origin, for dragging (null in zoom mode) */
+function drawPlane() {
+  const { ctx, w, h } = fit(plane, 1);
+  const zoom = zoomBox.checked;
+  const tr = Math.cos(x), ti = Math.sin(x);
+  const T = terms(x, n);
+  const P = [[0, 0]];                            /* 0, S_0, ..., S_n */
+  for (let k = 0; k <= n; k++) P.push([P[k][0] + T[k][0], P[k][1] + T[k][1]]);
+
+  /* view: centred at 0, or in zoom mode at e^{ix} and just wide enough for the last two steps */
+  let H = halfWidth(x), cr = 0, ci = 0;
+  if (zoom) {
+    let d = 0;
+    for (let j = Math.max(0, n - 1); j <= n + 1; j++) d = Math.max(d, Math.abs(P[j][0] - tr), Math.abs(P[j][1] - ti));
+    H = Math.min(H, Math.max(1.3 * d, 1e-12)); cr = tr; ci = ti;
+  }
+  const pad = 26, s = (w / 2 - pad) / H, E = (w / 2) / s;
+  const X = re => w / 2 + (re - cr) * s, Y = im => h / 2 - (im - ci) * s;
+  const cx = X(0), cy = Y(0);
+  planeMap = zoom ? null : { cx, cy };
+  plane.style.cursor = zoom ? "default" : "grab";
+  ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+
+  /* grid and axes */
+  const step = niceStep(H);
+  ctx.lineWidth = 1; ctx.font = "11px system-ui, sans-serif";
+  for (let j = Math.ceil((cr - E) / step); j <= Math.floor((cr + E) / step); j++) {
+    ctx.strokeStyle = j === 0 ? C.baseline : C.grid;
+    ctx.beginPath(); ctx.moveTo(X(j * step), 0); ctx.lineTo(X(j * step), h); ctx.stroke();
+    if (zoom || j === 0) continue;
+    ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(tickText(j * step), X(j * step), cy + 4);
+  }
+  for (let j = Math.ceil((ci - E) / step); j <= Math.floor((ci + E) / step); j++) {
+    ctx.strokeStyle = j === 0 ? C.baseline : C.grid;
+    ctx.beginPath(); ctx.moveTo(0, Y(j * step)); ctx.lineTo(w, Y(j * step)); ctx.stroke();
+    if (zoom || j === 0) continue;
+    ctx.fillStyle = C.muted; ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(tickText(j * step) + "i", cx - 5, Y(j * step));
+  }
+  ctx.fillStyle = C.muted;
+  if (zoom) {
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("grid step " + stepText(step), 8, 8);
+  } else {
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText("Re", w - 4, cy - 4);
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("Im", cx + 6, 4);
+  }
+
+  /* unit circle and the arc from 1 to e^{ix} */
+  if (!zoom) {
+    ctx.strokeStyle = C.sec; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(cx, cy, s, 0, 2 * PI); ctx.stroke();
+    if (x !== 0) {
+      ctx.strokeStyle = C.s3; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(cx, cy, s, 0, -x, x > 0); ctx.stroke();
+    }
+  } else {
+    /* near e^{ix}: the points e^{i(x+d)}, as offsets from e^{ix} (avoids cancellation at high zoom) */
+    const circ = (d0, d1, color, lw) => {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+      for (let j = 0; j <= 240; j++) {
+        const d = d0 + (d1 - d0) * j / 240, c1 = -2 * Math.sin(d / 2) * Math.sin(d / 2), s1 = Math.sin(d);
+        const px = w / 2 + (tr * c1 - ti * s1) * s, py = h / 2 - (ti * c1 + tr * s1) * s;
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    };
+    const D = Math.min(PI, 3 * H);
+    circ(-D, D, C.sec, 1.25);
+    const g0 = Math.max(-D, Math.min(-x, 0)), g1 = Math.min(D, Math.max(-x, 0));   /* arguments between 0 and x */
+    if (g1 > g0) circ(g0, g1, C.s3, 3.5);
+  }
+
+  /* projections of e^{ix} onto the axes */
+  if (!zoom) {
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(X(tr), Y(ti)); ctx.lineTo(X(tr), cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(tr), Y(ti)); ctx.lineTo(cx, Y(ti)); ctx.stroke();
+    ctx.setLineDash([]);
+    dot(ctx, X(tr), cy, 4, C.s1, C.surface);
+    dot(ctx, cx, Y(ti), 4, C.s2, C.surface);
+    ctx.font = "italic 12px Georgia, serif";
+    ctx.fillStyle = C.s1; ctx.textAlign = "center";
+    if (Math.abs(tr) * s < 12) { /* too close to the origin to label */ }
+    else if (ti >= 0) { ctx.textBaseline = "top"; ctx.fillText("cos x", X(tr), cy + 18); }
+    else { ctx.textBaseline = "bottom"; ctx.fillText("cos x", X(tr), cy - 7); }
+    ctx.fillStyle = C.s2; ctx.textBaseline = "middle";
+    if (Math.abs(ti) * s < 12) { /* too close to the origin to label */ }
+    else if (tr >= 0) { ctx.textAlign = "right"; ctx.fillText("sin x", cx - 34, Y(ti)); }
+    else { ctx.textAlign = "left"; ctx.fillText("sin x", cx + 8, Y(ti)); }
+  }
+
+  /* path of partial sums: 0 -> S_0 -> S_1 -> ... -> S_n */
+  for (let k = 0; k <= n; k++) {
+    const color = k % 2 === 0 ? C.s1 : C.s2;
+    const x0 = X(P[k][0]), y0 = Y(P[k][1]), x1 = X(P[k + 1][0]), y1 = Y(P[k + 1][1]);
+    const c = clipSeg(x0, y0, x1, y1, w, h);
+    if (c) arrow(ctx, c[0], c[1], c[2], c[3], color, c[4]);
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    if (!zoom && k <= 3 && len >= 46) {          /* label the first few steps */
+      const label = k === 0 ? "1" : k === 1 ? "ix" : "(ix)" + SUP[k] + "/" + k + "!";
+      const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      ctx.font = "italic 12px Georgia, serif"; ctx.fillStyle = color;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(label, (x0 + x1) / 2 + 14 * uy + (uy === 0 ? 0 : 8 * Math.sign(uy)), (y0 + y1) / 2 - 12 * ux);
+    }
+  }
+
+  /* e^{ix} and S_n */
+  const sx = X(P[n + 1][0]), sy = Y(P[n + 1][1]);
+  dot(ctx, X(tr), Y(ti), 6, C.s3, C.surface);
+  dot(ctx, sx, sy, 4, C.ink, C.surface);
+  script(ctx, "e", "ix", -5, X(tr) + 18 * tr, Y(ti) - 18 * ti, C.s3);
+  if (Math.hypot(sx - X(tr), sy - Y(ti)) > 24) script(ctx, "S", "n", 4, sx + 12, sy - 10, C.ink);
+}
+
+/* ---------- update ---------- */
+function update() {
+  refreshColors();
+  const S = partial(x, n);
+  setTex($("sum-line"), sumTex(terms(x, n)), true);
+  const err = Math.hypot(Math.cos(x) - S[0], Math.sin(x) - S[1]);
+  setTex($("x-val"), fix(x) + " \\;=\\; " + fix(x / PI) + "\\,\\pi");
+  $("n-val").textContent = n;
+  setTex($("t-sum"), texComplex(S[0], S[1]));
+  setTex($("t-exact"), texComplex(Math.cos(x), Math.sin(x)));
+  setTex($("t-err"), err !== 0 && err < 1e-15 ? "< 10^{-15}" : texSci(err));
+  drawPlane();
+}
+function setX(v) {
+  x = Math.max(-PI, Math.min(PI, v));
+  xSlider.value = String(x);
+  update();
+}
+
+/* ---------- controls ---------- */
+xSlider.min = String(-PI); xSlider.max = String(PI); xSlider.value = String(x);
+xSlider.addEventListener("input", () => { x = Number(xSlider.value); update(); });
+nSlider.addEventListener("input", () => { n = Number(nSlider.value); update(); });
+zoomBox.addEventListener("change", update);
+playBtn.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ animate n"; return; }
+  playBtn.textContent = "❚❚ pause";
+  timer = setInterval(() => {
+    n = n >= NMAX ? 0 : n + 1;
+    nSlider.value = String(n); update();
+  }, 450);
+});
+
+/* drag on the plane: x = argument of the pointer position */
+(function () {
+  let drag = false;
+  const move = ev => {
+    const r = plane.getBoundingClientRect();
+    if (!planeMap) return;
+    const re = ev.clientX - r.left - planeMap.cx, im = planeMap.cy - (ev.clientY - r.top);
+    if (Math.hypot(re, im) < 4) return;
+    setX(Math.atan2(im, re));
+  };
+  plane.addEventListener("pointerdown", ev => { drag = true; plane.setPointerCapture(ev.pointerId); move(ev); });
+  plane.addEventListener("pointermove", ev => { if (drag) move(ev); });
+  const end = () => { drag = false; };
+  plane.addEventListener("pointerup", end); plane.addEventListener("pointercancel", end);
+})();
+
+/* ---------- init ---------- */
+if (typeof renderMathInElement === "function") {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "\\(", right: "\\)", display: false }
+    ],
+    throwOnError: false
+  });
+}
+update();
+window.addEventListener("resize", update);
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+</script>
+</body>
+</html>
