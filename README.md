@@ -321,6 +321,7 @@ How a $2\times 2$ matrix $A$ moves every point of $\mathbb{R}^2$: an apple tree 
 
 **Mathematical Background:**
 The columns of $A$ are the images of the standard basis vectors:
+
 $$A\begin{pmatrix}x\cr y\end{pmatrix} = x(A\vec e_1) + y(A\vec e_2).$$
 
 **Controls:**
