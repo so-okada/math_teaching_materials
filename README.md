@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 55 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 56 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -28,6 +28,7 @@ A collection of 55 interactive, browser-based visualizations for teaching mathem
 | [Arrow's Impossibility Theorem](https://so-okada.github.io/math_teaching_materials/arrows_impossibility_theorem.html) | Social Choice Theory | Voting systems, impossibility results |
 | [Maxwell's Equations FDTD](https://so-okada.github.io/math_teaching_materials/maxwell.html) | Electromagnetism | Wave propagation, finite-difference methods |
 | [Binomial to Gaussian](https://so-okada.github.io/math_teaching_materials/binomialtogaussian.html) | Probability & Statistics | Central limit theorem, de Moivre-Laplace |
+| [Central Limit Theorem](https://so-okada.github.io/math_teaching_materials/central_limit_theorem.html) | Probability & Statistics | Sample means, convergence to the normal distribution |
 | [Galton Board](https://so-okada.github.io/math_teaching_materials/galton_board.html) | Probability & Statistics | Normal distribution, random walks |
 | [Probability of a Defective Product](https://so-okada.github.io/math_teaching_materials/total_probability_demo.html) | Probability & Statistics | Law of total probability, Bayes' theorem, law of large numbers |
 | [Simpson's Paradox](https://so-okada.github.io/math_teaching_materials/simpsons_paradox.html) | Probability & Statistics | Weighted averages, confounding, aggregation reversal |
@@ -539,6 +540,24 @@ The binomial distribution approaches a normal distribution with mean $\mu = np$ 
 - **Show Gaussian Curve**: Toggle the fitted normal distribution overlay
 - **Animate Convergence**: Watch n increase automatically
 - Click on bars to see exact $\binom{n}{k}$ values
+
+---
+
+### [Central Limit Theorem](https://so-okada.github.io/math_teaching_materials/central_limit_theorem.html)
+**File:** `central_limit_theorem.html`
+
+Histogram of 20,000 simulated sample means from a far-from-normal source distribution, compared with the normal density $N(\mu, \sigma^2/n)$ as the sample size $n$ grows.
+
+**Mathematical Background:**
+For independent samples $X_1, \dots, X_n$ from a distribution with mean $\mu$ and finite variance $\sigma^2 > 0$, the sample mean $\bar X_n = \dfrac{X_1 + \cdots + X_n}{n}$ satisfies
+
+$$\frac{\bar X_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} N(0,1) \quad (n \to \infty).$$
+
+**Controls:**
+- Source Choices: Bimodal, skewed, and uniform
+- **Sample size $n$**: 1–50
+- **Mean $\mu$** and **variance $\sigma^2$** of the source distribution
+- **Resample**: Draw new samples
 
 ---
 
@@ -1247,6 +1266,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `shen_kuo_huiyuan_method_demo.html`: Uses KaTeX (CDN)
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
 - `eigenvectors_by_hand.html`: Uses KaTeX (CDN)
+- `central_limit_theorem.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
 - `euler_formula_demo.html`: Uses KaTeX (CDN)
 - `gravity_train_demo.html`: Uses KaTeX (CDN)

@@ -1,0 +1,414 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Limit Theorem — Interactive Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;  /* histogram of sample means */
+    --series-2: #eb6834;  /* normal density */
+    --series-3: #1baf7a;  /* source density */
+    --accent: #2a78d6;
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --accent: #3987e5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body.viz-root {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 20px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  canvas { width: 100%; height: auto; display: block; }
+  /* layout size is fixed by CSS, so resizing the bitmap never re-triggers layout */
+  #source { aspect-ratio: 900 / 200; }
+  #means  { aspect-ratio: 900 / 300; }
+
+  .formula-hero { text-align: center; font-size: 1.12rem; padding: 8px 0 0; }
+  .note { color: var(--text-secondary); font-size: 0.9rem; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .presets button {
+    font: inherit; font-size: 0.85rem;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--baseline);
+    border-radius: 999px;
+    padding: 3px 13px;
+    cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); }
+  .presets button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .params { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 20px; }
+  @media (max-width: 760px) { .params { grid-template-columns: 1fr; } }
+  .paramrow { margin-bottom: 14px; }
+  .paramrow label { font-variant-numeric: tabular-nums; }
+  .paramrow label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2px; }
+  .paramrow input[type=range] { width: 100%; accent-color: var(--series-1); }
+
+  .charttitle { font-size: 0.95rem; margin: 14px 0 2px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0 0 6px; font-size: 0.82rem; color: var(--text-secondary); }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 28px; }
+  a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>Central Limit Theorem</h1>
+</header>
+
+<!-- ============ Interactive demo ============ -->
+<section class="panel">
+  <div class="formula-hero">
+    $$ \bar X_n = \frac{X_1 + \cdots + X_n}{n}, \qquad
+       \frac{\bar X_n - \mu}{\sigma/\sqrt{n}} \;\xrightarrow{\;d\;}\; N(0,1) \quad (n \to \infty) $$
+    <p class="note">For independent samples \(X_1, \dots, X_n\) from a distribution with mean \(\mu\) and finite variance \(\sigma^2 > 0\), the sample mean \(\bar X_n\) is approximately \(N(\mu,\ \sigma^2/n)\) for large \(n\).</p>
+  </div>
+
+  <div class="presets" id="presets" role="group" aria-label="Source distributions">
+    <button data-preset="bimodal">Bimodal</button>
+    <button data-preset="skewed">Skewed</button>
+    <button data-preset="uniform">Uniform</button>
+  </div>
+
+  <div class="params">
+    <div class="paramrow">
+      <label for="n">sample size &nbsp;<span style="color:var(--text-primary)">\(n =\) <span id="nval"></span></span></label>
+      <input type="range" id="n" min="1" max="50" value="1" step="1">
+    </div>
+    <div class="paramrow">
+      <label for="mu">mean &nbsp;<span style="color:var(--text-primary)">\(\mu =\) <span id="muval"></span></span></label>
+      <input type="range" id="mu" min="-2" max="2" value="0" step="0.1">
+    </div>
+    <div class="paramrow">
+      <label for="sigma2">variance &nbsp;<span style="color:var(--text-primary)">\(\sigma^2 =\) <span id="sigma2val"></span></span></label>
+      <input type="range" id="sigma2" min="0.25" max="4" value="1" step="0.05">
+    </div>
+  </div>
+
+  <p class="charttitle">Source distribution: <span id="srcname"></span></p>
+  <canvas id="source" width="900" height="200" aria-label="Density of the source distribution"></canvas>
+
+  <p class="charttitle">Sample means \(\bar X_n\)</p>
+  <div class="legend">
+    <span class="key"><span class="dot" style="background:var(--series-1)"></span>histogram of 20,000 sample means</span>
+    <span class="key"><span class="dot" style="background:var(--series-2)"></span>normal density \(N(\mu,\ \sigma^2/n)\)</span>
+    <span class="presets" style="margin:0"><button id="resample">Resample</button></span>
+  </div>
+  <canvas id="means" width="900" height="300" aria-label="Histogram of sample means with the normal density"></canvas>
+</section>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/">Back to Collection</a></p>
+
+<script>
+"use strict";
+/* ---------- state ---------- */
+const state = {
+  dist: "bimodal",   // key of DISTS
+  n: 1,              // sample size
+  mu: 0,             // mean of the source distribution
+  sigma2: 1,         // variance of the source distribution
+  hist: null,        // histogram densities of the sample means, see simulate()
+  seed: 20261216     // seed of the random numbers; "Resample" draws a new one
+};
+
+const TRIALS = 20000;    // number of sample means in the histogram
+
+/* ---------- source distributions ----------
+   Each shape is given in standardized form Z (mean 0, variance 1); the source is
+       X = μ + σZ,   with density  f_X(x) = f_Z((x − μ)/σ) / σ.
+   pdf: density of Z;  sample(rnd): one draw of Z;  breaks: jump points of the density of Z. */
+const SQRT2PI = Math.sqrt(2 * Math.PI);
+const SQRT3 = Math.sqrt(3);
+const S425 = Math.sqrt(4.25);
+function normalPdf(x, m, s) {
+  const z = (x - m) / s;
+  return Math.exp(-0.5 * z * z) / (s * SQRT2PI);
+}
+function gauss(rnd) {                       // standard normal, Box–Muller
+  return Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+}
+const DISTS = {
+  bimodal: {   // B/√4.25, B = equal mixture of N(−2, 0.5²) and N(2, 0.5²):  Var B = 0.5² + 2² = 4.25
+    name: "equal mixture of two normal distributions",
+    pdf: z => S425 * (0.5 * normalPdf(S425 * z, -2, 0.5) + 0.5 * normalPdf(S425 * z, 2, 0.5)),
+    sample: rnd => ((rnd() < 0.5 ? -2 : 2) + 0.5 * gauss(rnd)) / S425,
+    breaks: []
+  },
+  skewed: {    // E − 1, E = exponential distribution with rate 1 (mean 1, variance 1)
+    name: "shifted exponential distribution",
+    pdf: z => z >= -1 ? Math.exp(-(z + 1)) : 0,
+    sample: rnd => -Math.log(1 - rnd()) - 1,
+    breaks: [-1]
+  },
+  uniform: {   // uniform distribution on [−√3, √3] (variance (2√3)²/12 = 1)
+    name: "uniform distribution",
+    pdf: z => Math.abs(z) <= SQRT3 ? 1 / (2 * SQRT3) : 0,
+    sample: rnd => SQRT3 * (2 * rnd() - 1),
+    breaks: [-SQRT3, SQRT3]
+  }
+};
+const LO = -6, HI = 6;                      // x-range shown in both charts
+const BINS = 240;                           // histogram bins on [LO, HI]
+const TICKS = [-6, -4, -2, 0, 2, 4, 6];
+function sourcePdf(x) {                     // density of X = μ + σZ
+  const sg = Math.sqrt(state.sigma2);
+  return DISTS[state.dist].pdf((x - state.mu) / sg) / sg;
+}
+
+/* ---------- helpers ---------- */
+function css(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+const $ = id => document.getElementById(id);
+function mulberry32(a) {                    // small seeded generator, uniform on [0, 1)
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- simulation: TRIALS sample means of size n, binned as a density ---------- */
+function simulate() {
+  const d = DISTS[state.dist], n = state.n;
+  const mu = state.mu, sg = Math.sqrt(state.sigma2);
+  const rnd = mulberry32(state.seed);    // same seed: the same samples while a slider is dragged
+  const w = (HI - LO) / BINS;
+  const counts = new Array(BINS).fill(0);
+  for (let t = 0; t < TRIALS; t++) {
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += d.sample(rnd);
+    const k = Math.floor((mu + sg * sum / n - LO) / w);   // mean of X_i = μ + σ·(mean of Z_i)
+    if (k >= 0 && k < BINS) counts[k]++;           // means outside [LO, HI] are not drawn
+  }
+  state.hist = counts.map(c => c / (TRIALS * w)); // density: area of all bars ≤ 1
+}
+
+/* ---------- HiDPI canvas setup ---------- */
+function setupCanvas(cv) {
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10) return null;              // not laid out yet (hidden preview pane)
+  // capture the aspect ONCE, before assigning cv.width mutates the width attribute
+  if (!cv.dataset.aspect) {
+    cv.dataset.aspect = cv.getAttribute("height") / cv.getAttribute("width");
+  }
+  let dpr = window.devicePixelRatio || 1;
+  if (rect.width * dpr > 3200) dpr = 3200 / rect.width;   // stay under canvas-size limits
+  cv.width = Math.round(rect.width * dpr);
+  cv.height = Math.round(rect.width * (+cv.dataset.aspect) * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: cv.width / dpr, h: cv.height / dpr };
+}
+
+/* ---------- drawing ---------- */
+const M = { left: 8, right: 8, top: 16, bottom: 22 };   // plot margins (CSS px)
+
+/* x-values for a curve: an even grid plus both sides of every jump of the density */
+function curveXs(count) {
+  const xs = [];
+  for (let i = 0; i <= count; i++) xs.push(LO + (HI - LO) * i / count);
+  const sg = Math.sqrt(state.sigma2);
+  DISTS[state.dist].breaks.forEach(b => {
+    const x = state.mu + sg * b;
+    xs.push(x - 1e-9, x + 1e-9);
+  });
+  return xs.sort((p, q) => p - q);
+}
+function frame(cv) {                // shared axes for both charts
+  const s = setupCanvas(cv);
+  if (!s) return null;
+  const { ctx, w, h } = s;
+  ctx.clearRect(0, 0, w, h);
+  const pw = w - M.left - M.right, ph = h - M.top - M.bottom;
+  const X = x => M.left + (x - LO) / (HI - LO) * pw;
+  const y0 = M.top + ph;
+  return { ctx, w, h, ph, X, y0 };
+}
+function axis(f) {                  // baseline, x ticks, and the mean μ
+  const { ctx, w, X, y0 } = f;
+  ctx.strokeStyle = css("--baseline"); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(M.left, y0); ctx.lineTo(w - M.right, y0); ctx.stroke();
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillStyle = css("--muted"); ctx.textAlign = "center";
+  TICKS.forEach(t => {
+    ctx.beginPath(); ctx.moveTo(X(t), y0); ctx.lineTo(X(t), y0 + 4); ctx.stroke();
+    ctx.fillText(String(t), X(t), y0 + 16);
+  });
+  ctx.save();
+  ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(X(state.mu), M.top); ctx.lineTo(X(state.mu), y0); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = css("--text-secondary");
+  ctx.fillText("μ", X(state.mu), M.top - 5);
+}
+function curve(f, fn, ymax, color, fill) {
+  const { ctx, ph, X, y0 } = f;
+  const Y = v => y0 - v / ymax * ph;
+  const xs = curveXs(1200);
+  ctx.beginPath();
+  xs.forEach((x, i) => { i === 0 ? ctx.moveTo(X(x), Y(fn(x))) : ctx.lineTo(X(x), Y(fn(x))); });
+  if (fill) {
+    ctx.save();
+    ctx.lineTo(X(HI), y0); ctx.lineTo(X(LO), y0); ctx.closePath();
+    ctx.globalAlpha = 0.18; ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    xs.forEach((x, i) => { i === 0 ? ctx.moveTo(X(x), Y(fn(x))) : ctx.lineTo(X(x), Y(fn(x))); });
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = "round";
+  ctx.stroke();
+}
+
+function drawSource() {
+  const f = frame($("source"));
+  if (!f) return;
+  let ymax = 0;
+  curveXs(1200).forEach(x => { ymax = Math.max(ymax, sourcePdf(x)); });
+  curve(f, sourcePdf, ymax * 1.08, css("--series-3"), true);
+  axis(f);
+}
+function drawMeans() {
+  const f = frame($("means"));
+  if (!f || !state.hist) return;
+  const { ctx, ph, X, y0 } = f;
+  const sd = Math.sqrt(state.sigma2 / state.n);            // standard deviation of the sample mean
+  const normal = x => normalPdf(x, state.mu, sd);
+  const ymax = 1.08 * Math.max(normal(state.mu), Math.max.apply(null, state.hist));
+  const w = (HI - LO) / BINS;
+  ctx.fillStyle = css("--series-1");
+  ctx.globalAlpha = 0.75;
+  state.hist.forEach((v, k) => {
+    if (v === 0) return;
+    const x1 = X(LO + k * w), x2 = X(LO + (k + 1) * w);
+    const hgt = v / ymax * ph;
+    ctx.fillRect(x1, y0 - hgt, Math.max(x2 - x1 - 0.5, 0.5), hgt);
+  });
+  ctx.globalAlpha = 1;
+  curve(f, normal, ymax, css("--series-2"), false);
+  axis(f);
+}
+function draw() { drawSource(); drawMeans(); }
+
+/* ---------- controls ---------- */
+function setDist(key) {
+  state.dist = key;
+  document.querySelectorAll("#presets button").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.preset === key ? "true" : "false"));
+  $("srcname").textContent = DISTS[key].name;
+}
+function update() {
+  $("nval").textContent = state.n;
+  $("muval").textContent = state.mu.toFixed(1);
+  $("sigma2val").textContent = state.sigma2.toFixed(2);
+  simulate();
+  draw();
+}
+document.querySelectorAll("#presets button").forEach(b => {
+  b.addEventListener("click", () => { setDist(b.dataset.preset); update(); });
+});
+$("n").addEventListener("input", e => { state.n = +e.target.value; update(); });
+$("mu").addEventListener("input", e => { state.mu = +e.target.value; update(); });
+$("sigma2").addEventListener("input", e => { state.sigma2 = +e.target.value; update(); });
+$("resample").addEventListener("click", () => {
+  state.seed = Math.floor(Math.random() * 4294967296);
+  update();
+});
+
+window.addEventListener("resize", draw);
+window.addEventListener("load", draw);
+if (window.ResizeObserver) {
+  // redraw when the pane first gives the canvas a size (or later resizes it);
+  // rAF-debounced and width-gated so the bitmap resize can't feed back into the observer
+  let lastObsW = -1, rafPending = false;
+  new ResizeObserver(entries => {
+    const wNow = Math.round(entries[entries.length - 1].contentRect.width);
+    if (wNow === lastObsW || rafPending) return;
+    lastObsW = wNow;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; draw(); });
+  }).observe($("means"));
+}
+if (window.matchMedia) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+}
+
+/* ---------- init ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\(", right: "\\)", display: false }
+      ]
+    });
+  }
+  state.n = +$("n").value;
+  state.mu = +$("mu").value;
+  state.sigma2 = +$("sigma2").value;
+  setDist("bimodal");
+  update();
+});
+</script>
+</body>
+</html>
