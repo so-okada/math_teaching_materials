@@ -174,7 +174,7 @@ The cycloid, which is fastest under uniform gravity, is nearly as fast for nearb
 **File:** `indefinite_integral.html`
 
 Interactive 3D visualization of the improper double integral:
-$$I = \int_{1}^{\infty} \int_{1}^{\infty} \frac{1}{x^n y^n} \, dx\, dy$$
+$$I = \int_{1}^{\infty} \int_{1}^{\infty} \frac{1}{x^n y^n} dx dy$$
 
 **Convergence Analysis:**
 By Fubini's theorem, this separates into:
@@ -221,7 +221,7 @@ $$(x - h)^2 = 4p(y - k)$$
 
 equivalently $y = \dfrac{1}{4p}(x - h)^2 + k$. The key elements are:
 
-- **Focus**: $(h,\, k + p)$
+- **Focus**: $(h, k + p)$
 - **Directrix**: $y = k - p$
 - **Axis of symmetry**: $x = h$
 
@@ -268,7 +268,7 @@ A simple monopoly model: when $x$ units are made, the unit price is $P(x) = a - 
 
 **Mathematical Background:**
 The profit is a downward parabola, maximized by completing the square:
-$$I(x) = x\,P(x) - C(x) = -b\left(x - \frac{a-c}{2b}\right)^2 + \frac{(a-c)^2}{4b} - F$$
+$$I(x) = x P(x) - C(x) = -b\left(x - \frac{a-c}{2b}\right)^2 + \frac{(a-c)^2}{4b} - F$$
 
 The vertex $x^* = \dfrac{a-c}{2b}$ is the marginal-revenue-equals-marginal-cost condition of the simple monopoly model.
 
@@ -303,7 +303,7 @@ shown both as the row picture (dot-product expansion) and the column picture (st
 
 The inverse problem of the nutrition calculator: choose the target nutrient totals $t$ (carbohydrate, fat, protein) and solve $Nv = t$ for the food amounts. When $\det N \neq 0$,
 
-$$v = N^{-1}t, \qquad N^{-1} = \frac{1}{\det N}\,\mathrm{adj}(N),$$
+$$v = N^{-1}t, \qquad N^{-1} = \frac{1}{\det N}\mathrm{adj}(N),$$
 
 computed in rational arithmetic.
 
@@ -321,7 +321,8 @@ How a $2\times 2$ matrix $A$ moves every point of $\mathbb{R}^2$: an apple tree 
 
 **Mathematical Background:**
 The columns of $A$ are the images of the standard basis vectors:
-$$A\begin{pmatrix}x\\ y\end{pmatrix} = x\,(A\vec e_1) + y\,(A\vec e_2).$$
+
+$$A\begin{pmatrix}x\cr y\end{pmatrix} = x(A\vec e_1) + y(A\vec e_2).$$
 
 **Controls:**
 - Drag $A\vec e_1$, $A\vec e_2$
@@ -336,16 +337,16 @@ $$A\begin{pmatrix}x\\ y\end{pmatrix} = x\,(A\vec e_1) + y\,(A\vec e_2).$$
 ### [Complex Multiplication on the Gauss Plane](https://so-okada.github.io/math_teaching_materials/complex_multiplication.html)
 **File:** `complex_multiplication.html`
 
-An apple tree and the coordinate grid on the Gauss plane are redrawn under $w \mapsto z\,w$ as $z$ is dragged: multiplication by $z = re^{i\theta}$ rotates the plane by $\theta$ and scales it by $r$.
+An apple tree and the coordinate grid on the Gauss plane are redrawn under $w \mapsto z w$ as $z$ is dragged: multiplication by $z = re^{i\theta}$ rotates the plane by $\theta$ and scales it by $r$.
 
 **Mathematical Background:**
 With $z = re^{i\theta}$ and $w = se^{i\varphi}$,
-$$z\,w = (rs)\,e^{i(\theta+\varphi)},$$
+$$z w = (rs) e^{i(\theta+\varphi)},$$
 so $|zw| = r|w|$ and $\mathrm{Arg}(zw) \equiv \mathrm{Arg} w + \theta \pmod{2\pi}$.
 
 **Controls:**
 - **Drag $z$** on the plane (Shift snaps to 15° and 0.25 steps), or use the $r$ and $\theta$ sliders
-- **Presets**: $z = 1$, $i$, $-1$, $-i$, $2$, $\tfrac12$, $e^{i\pi/3}$, $1.5\,e^{i\pi/4}$, $1+i$
+- **Presets**: $z = 1$, $i$, $-1$, $-i$, $2$, $\tfrac12$, $e^{i\pi/3}$, $1.5e^{i\pi/4}$, $1+i$
 - **Hover** to see any $w$ and its image $zw$, with moduli and arguments
 - Live readout of polar and rectangular forms, $z\cdot 1$, $z\cdot i$, and the $2\times2$ matrix
 
@@ -581,8 +582,8 @@ Four data sets of eleven points with nearly identical means, variances, correlat
 
 **Mathematical Background:**
 With $n = 11$ points $(x_i, y_i)$, the summary statistics are
-$$\bar x = \frac{\sum x}{n}, \quad s_x^2 = \frac{\sum x^2 - n\bar x^2}{n-1}, \quad r = \frac{\sum xy - n\bar x\bar y}{\sqrt{\sum x^2 - n\bar x^2}\,\sqrt{\sum y^2 - n\bar y^2}}, \quad b = r\,\frac{s_y}{s_x}, \quad a = \bar y - b\bar x.$$
-All four sets share $\bar x = 9$, $\bar y \approx 7.50$, $r \approx 0.816$, and $\hat y \approx 3.00 + 0.500\,x$.
+$$\bar x = \frac{\sum x}{n}, \quad s_x^2 = \frac{\sum x^2 - n\bar x^2}{n-1}, \quad r = \frac{\sum xy - n\bar x\bar y}{\sqrt{\sum x^2 - n\bar x^2}\sqrt{\sum y^2 - n\bar y^2}}, \quad b = r\frac{s_y}{s_x}, \quad a = \bar y - b\bar x.$$
+All four sets share $\bar x = 9$, $\bar y \approx 7.50$, $r \approx 0.816$, and $\hat y \approx 3.00 + 0.500x$.
 
 **Controls:**
 - **Drag any point** or edit the raw data table; the statistics update live and turn red where the four sets stop agreeing
@@ -640,7 +641,7 @@ Interactive 3D exploration of a Gömböc surface (Sloan's analytical model), a h
 **Mathematical Background:**
 In spherical coordinates $(\theta,\varphi)$ centered at the center of mass,
 
-$$r^4 = 1 + 4\beta\,\sin\theta\,\cos\bigl(\varphi - P(\theta)\bigr),\qquad
+$$r^4 = 1 + 4\beta\sin\theta\cos\bigl(\varphi - P(\theta)\bigr),\qquad
 P(\theta) = \frac{3\pi}{2}\left(\cos\theta - \frac{\cos^3\theta}{3}\right).$$
 
 The radial function has exactly two critical points on $S^2$: the stable point $S$ at $(\pi/2,\pi)$, the equatorial minimum, and the unstable point $U$ at $(\pi/2,0)$, the equatorial maximum.
@@ -668,14 +669,14 @@ Side-by-side comparison of the heliocentric and geocentric pictures of planetary
 **Mathematical Background:**
 Each body moves on a Kepler ellipse. With $t$ in years, $E$ the eccentric anomaly, and $R(\varpi)$ the rotation by the longitude of perihelion,
 
-$$\mathbf{r}(t) = R(\varpi)\begin{pmatrix} a\cos E - ae \\ a\sqrt{1-e^2}\,\sin E \end{pmatrix},
+$$\mathbf{r}(t) = R(\varpi)\begin{pmatrix} a\cos E - ae \cr a\sqrt{1-e^2}\sin E \end{pmatrix},
 \qquad E - e\sin E = \frac{2\pi t}{T}.$$
 
 The geocentric position is the difference $\mathbf{r}_{\mathrm{geo}}(t) = \mathbf{r}_{\text{planet}}(t) - \mathbf{r}_{\text{Earth}}(t)$, which produces retrograde loops without any physical mechanism.
 
 Writing the geocentric path as a complex-valued function $z(t)$ and expanding it in a Fourier series,
 
-$$z(t) \approx \sum_{j=1}^{N} c_j\,e^{\,i(\omega_j t + \phi_j)},$$
+$$z(t) \approx \sum_{j=1}^{N} c_j e^{i(\omega_j t + \phi_j)},$$
 
 exhibits each term as a circle of radius $|c_j|$ turning at rate $\omega_j$. This is the precise sense in which epicycles are Fourier modes: $N = 2$ recovers the classical deferent-and-epicycle pair, and increasing $N$ improves the fit to the elliptic orbit.
 
@@ -700,7 +701,7 @@ Let $\angle AOB$ denote the central angle, possibly reflex, subtending
 the arc $AB$ that does not contain $P$. Then
 
 
-$$\angle APB = \tfrac{1}{2}\,\angle AOB.$$
+$$\angle APB = \tfrac{1}{2}\angle AOB.$$
 
 ---
 
@@ -816,7 +817,7 @@ Interactive demo of the chain rule for $y = (ax + b)^c$ with integer exponents $
 
 **Mathematical Background:**
 With $u = g(x) = ax + b$ and $y = f(u) = u^c$, the chain rule gives
-$$\frac{dy}{dx} = f'(u)\,g'(x) = c(ax+b)^{c-1} \cdot a.$$
+$$\frac{dy}{dx} = f'(u)g'(x) = c(ax+b)^{c-1} \cdot a.$$
 
 For an actual step $h = \Delta x \neq 0$, the difference quotients obey the telescoping identity
 $$\frac{\Delta y}{\Delta x} = \frac{\Delta y}{\Delta u} \cdot \frac{\Delta u}{\Delta x},$$
@@ -854,11 +855,11 @@ by comparing the area under the curve with the rectangle approximation $h \cdot 
 ### [Riemann Sum Quadrature](https://so-okada.github.io/math_teaching_materials/quadrature_xn.html)
 **File:** `quadrature_xn.html`
 
-Visualization of Riemann sums approximating the integral $\int_0^1 x^n \, dx = \frac{1}{n+1}$.
+Visualization of Riemann sums approximating the integral $\int_0^1 x^n dx = \frac{1}{n+1}$.
 
 **Mathematical Background:**
 The definite integral is defined as the limit of Riemann sums:
-$$\int_0^1 x^n \, dx = \lim_{N \to \infty} \sum_{i=1}^{N} f(x_i^*) \Delta x$$
+$$\int_0^1 x^n dx = \lim_{N \to \infty} \sum_{i=1}^{N} f(x_i^*) \Delta x$$
 
 where $\Delta x = 1/N$ and $x_i^*$ is a sample point in each subinterval. Three sampling methods are available:
 - **Left**: $x_i^* = (i-1)/N$
@@ -940,7 +941,7 @@ Interactive visualization of gradient descent minimizing a function of two varia
 
 **Mathematical Background:**
 To minimize a differentiable $f:\mathbb{R}^2 \to \mathbb{R}$, gradient descent steps in the direction of steepest decrease, the negative gradient:
-$$\mathbf{x}_{n+1} = \mathbf{x}_n - \eta\,\nabla f(\mathbf{x}_n), \qquad \nabla f = \left(\frac{\partial f}{\partial x},\, \frac{\partial f}{\partial y}\right)$$
+$$\mathbf{x}_{n+1} = \mathbf{x}_n - \eta\nabla f(\mathbf{x}_n), \qquad \nabla f = \left(\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right)$$
 
 The step size $\eta > 0$ (the *learning rate*) controls how far each step travels. For a quadratic with Hessian eigenvalues $\lambda_i$, convergence requires $\eta < 2/\lambda_{\max}$; an ill-conditioned $f$ (large ratio $\kappa = \lambda_{\max}/\lambda_{\min}$) forces the characteristic zig-zag across the valley, while too large an $\eta$ makes the iterates diverge.
 
@@ -1003,8 +1004,8 @@ Interactive demo of sampling a sine wave, ideal reconstruction, and aliasing. Ad
 Draw a closed curve and watch a chain of rotating circles (epicycles) redraw it: each circle is one term of the complex Fourier series.
 
 **Mathematical Background:**
-A closed curve is a 1-periodic function $z(t) = x(t) + i\,y(t)$ with
-$$z(t) = \sum_{k=-\infty}^{\infty} a_k\, e^{2\pi i k t}, \qquad a_k = \int_0^1 z(t)\, e^{-2\pi i k t}\, dt.$$
+A closed curve is a 1-periodic function $z(t) = x(t) + i y(t)$ with
+$$z(t) = \sum_{k=-\infty}^{\infty} a_k e^{2\pi i k t}, \qquad a_k = \int_0^1 z(t) e^{-2\pi i k t} dt.$$
 The demo samples the curve at $N = 511$ equally spaced points along its length and computes the discrete coefficients $c_k$ for $|k| \le 255$.
 
 **Controls:**
@@ -1047,14 +1048,14 @@ Interactive visualization of the catenary curve—the shape formed by a uniform 
 
 **Mathematical Background:**
 The catenary is defined by:
-$$y = a\cosh\!\left(\frac{x}{a}\right) = \frac{a}{2}\left(e^{x/a} + e^{-x/a}\right)$$
+$$y = a\cosh\left(\frac{x}{a}\right) = \frac{a}{2}\left(e^{x/a} + e^{-x/a}\right)$$
 
 At the vertex $(0, a)$, the curvature is $\kappa = 1/a$. The parabola $y = \dfrac{x^2}{2a} + a$ shares the same curvature at this point, illustrating why a catenary resembles a parabola near the vertex but diverges further out.
 
 The arc length of the chain between the two supports at $x = \pm L$
 follows from $y' = \sinh(x/a)$, so $1 + (y')^2 = \cosh^2(x/a)$: $$S =
-\int_{-L}^{L}\sqrt{1 + (y')^2}\,dx =
-2\,|a|\,\sinh\!\left(\frac{L}{|a|}\right)$$ 
+\int_{-L}^{L}\sqrt{1 + (y')^2} dx =
+2|a|\sinh\left(\frac{L}{|a|}\right)$$ 
 The chain is drawn along the exact catenary arc between two knots.
 
 
@@ -1103,7 +1104,7 @@ $$|J - A| = r_A, \qquad |J - B| = r_B.$$
 
 Writing $d = |B - A|$, the perpendicular offset of $J$ from the line $AB$ is
 $$\ell = \frac{r_A^2 - r_B^2 + d^2}{2d}, \qquad h = \sqrt{r_A^2 - \ell^2},$$
-and the two solutions are $J = A + \ell\,\hat{u} \pm h\,\hat{u}^{\perp}$, where $\hat{u} = (B - A)/d$. A consistent choice of branch at each stage propagates the crank angle $\theta$ through the whole linkage; the foot then traces a closed curve whose nearly straight bottom edge gives the flat ground-contact stroke that makes the mechanism walk. The construction is only valid while $r_A^2 \ge \ell^2$ (the circles actually meet), which the demo checks live.
+and the two solutions are $J = A + \ell\hat{u} \pm h\hat{u}^{\perp}$, where $\hat{u} = (B - A)/d$. A consistent choice of branch at each stage propagates the crank angle $\theta$ through the whole linkage; the foot then traces a closed curve whose nearly straight bottom edge gives the flat ground-contact stroke that makes the mechanism walk. The construction is only valid while $r_A^2 \ge \ell^2$ (the circles actually meet), which the demo checks live.
 
 **Controls:**
 - **Crank angle $\theta$**: Drag on the canvas or use the slider to drive the linkage
@@ -1138,8 +1139,8 @@ Two ordinary pendulums and two cycloidal pendulums, one small-amplitude and one 
 
 **Mathematical Background:**
 An ordinary pendulum of length $L$ released from rest at angle $\theta_0$ has period
-$$T(\theta_0) = 4\sqrt{\frac{L}{g}}\,K\!\left(\sin\frac{\theta_0}{2}\right), \qquad K(k) = \int_0^{\pi/2}\frac{d\varphi}{\sqrt{1-k^2\sin^2\varphi}},$$
-which grows with the amplitude. If the bob is instead constrained to a cycloid generated by a circle of radius $a$ (string of length $L = 4a$ wrapping around two cycloidal cheeks), the arc length $s$ from the lowest point satisfies $\ddot s = -\dfrac{g}{4a}\,s$, so the period is
+$$T(\theta_0) = 4\sqrt{\frac{L}{g}}K\left(\sin\frac{\theta_0}{2}\right), \qquad K(k) = \int_0^{\pi/2}\frac{d\varphi}{\sqrt{1-k^2\sin^2\varphi}},$$
+which grows with the amplitude. If the bob is instead constrained to a cycloid generated by a circle of radius $a$ (string of length $L = 4a$ wrapping around two cycloidal cheeks), the arc length $s$ from the lowest point satisfies $\ddot s = -\dfrac{g}{4a}s$, so the period is
 $$T = 2\pi\sqrt{\frac{4a}{g}} = 2\pi\sqrt{\frac{L}{g}},$$
 independent of the amplitude (isochronism).
 
