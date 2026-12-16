@@ -1,0 +1,466 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Determinant as Area — Interactive Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;  /* A e1, first column */
+    --series-2: #eb6834;  /* A e2, second column */
+    --series-3: #1baf7a;  /* det A > 0 */
+    --accent: #2a78d6;
+    --negative: #d1342f;  /* det A < 0 */
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --accent: #3987e5;
+      --negative: #e5534b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body.viz-root {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 20px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .grid2 { display: grid; grid-template-columns: minmax(360px, 1.4fr) 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  canvas { width: 100%; height: auto; display: block; touch-action: none; }
+  /* layout size is fixed by CSS, so resizing the bitmap never re-triggers layout */
+  #plane { cursor: crosshair; aspect-ratio: 1 / 1; }
+
+  .formula-hero { text-align: center; font-size: 1.12rem; padding: 8px 0 0; }
+  .note { color: var(--text-secondary); font-size: 0.9rem; }
+
+  .matrixbox { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; flex-wrap: wrap; }
+  .matrixname { font-size: 0.95rem; color: var(--text-secondary); }
+  .mat {
+    display: grid; grid-template-columns: auto auto; gap: 6px 8px;
+    padding: 6px 22px;
+    position: relative;
+  }
+  /* Parentheses around the editable numerical matrix. */
+  .mat::before, .mat::after {
+    position: absolute;
+    top: 50%;
+    color: var(--text-primary);
+    font-family: KaTeX_Main, "Times New Roman", Times, serif;
+    font-size: 5.35rem;
+    font-weight: 300;
+    line-height: 1;
+    transform: translateY(-52%) scaleX(0.68);
+    pointer-events: none;
+  }
+  .mat::before { content: "("; left: -2px; }
+  .mat::after  { content: ")"; right: -2px; }
+  .mat input {
+    width: 72px; font: inherit; font-size: 0.88rem;
+    font-variant-numeric: tabular-nums; text-align: center;
+    color: var(--text-primary); background: var(--page);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 4px;
+  }
+  .mat input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .mat input#a11, .mat input#a21 { box-shadow: inset 3px 0 0 -1px var(--series-1); }
+  .mat input#a12, .mat input#a22 { box-shadow: inset 3px 0 0 -1px var(--series-2); }
+  .mat input[type="number"] { appearance: textfield; }
+  .mat input[type="number"]::-webkit-inner-spin-button,
+  .mat input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+  .readout { margin-top: 14px; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .readout div { margin-bottom: 6px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
+
+  .legend { margin-top: 14px; font-size: 0.85rem; color: var(--text-secondary); }
+  .legend div { margin-bottom: 2px; }
+  .charttitle { font-size: 0.95rem; margin: 0 0 2px; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 28px; }
+  a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>Determinant as Area</h1>
+</header>
+
+<!-- ============ Interactive demo ============ -->
+<section class="panel">
+  <div class="formula-hero">
+    $$ \det A \;=\; \det\begin{pmatrix} a & b \\ c & d \end{pmatrix} \;=\; ad - bc $$
+    <p class="note">\(|\det A|\) is the area of the parallelogram spanned by the vectors \(A\vec e_1\) and \(A\vec e_2\).</p>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <p class="charttitle">The parallelogram spanned by \(A\vec e_1\) and \(A\vec e_2\)</p>
+      <canvas id="plane" width="460" height="460" aria-label="Coordinate plane with the parallelogram spanned by the two columns of the matrix A"></canvas>
+    </div>
+    <div>
+      <div class="matrixbox">
+        <span class="matrixname">\(A\;=\)</span>
+        <div class="mat" aria-label="Editable matrix entries enclosed in parentheses">
+          <input id="a11" type="number" step="any" value="2" aria-label="entry a, row 1 column 1">
+          <input id="a12" type="number" step="any" value="1" aria-label="entry b, row 1 column 2">
+          <input id="a21" type="number" step="any" value="0.5" aria-label="entry c, row 2 column 1">
+          <input id="a22" type="number" step="any" value="1.5" aria-label="entry d, row 2 column 2">
+        </div>
+      </div>
+      <p class="note" style="margin-top:2px">Drag the tips of \(A\vec e_1\) and \(A\vec e_2\), or edit the entries.</p>
+
+      <div class="readout">
+        <div id="r-det"></div>
+        <div id="r-area"></div>
+      </div>
+
+      <div class="legend">
+        <div><span class="dot" style="background:var(--series-3)"></span>\(\det A > 0\): counterclockwise from \(A\vec e_1\) to \(A\vec e_2\)</div>
+        <div><span class="dot" style="background:var(--negative)"></span>\(\det A < 0\): clockwise from \(A\vec e_1\) to \(A\vec e_2\)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/">Back to Collection</a></p>
+
+<script>
+"use strict";
+/* ---------- state ---------- */
+const state = {
+  A: [2, 1, 0.5, 1.5]     // [a, b, c, d] row-major:  A = [a b; c d];  columns (a, c) and (b, d)
+};
+
+const VIEW = 3.4;         // world coordinates shown: [-VIEW, VIEW]^2 (plus margin)
+const SNAP = 0.1;         // drag snap for column tips
+
+/* ---------- helpers ---------- */
+function css(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+function det(A) {                   // ad − bc
+  return A[0] * A[3] - A[1] * A[2];
+}
+function fmt(x, digits = 2) {
+  let v = Number(x);
+  if (Math.abs(v) < 0.5 * Math.pow(10, -digits)) v = 0;   // no "-0.00"
+  return v.toLocaleString("en-US",
+    { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+function entry(x) {                 // a matrix entry with at most 3 decimals, e.g. 2, 1.5, -0.25
+  const v = Math.round(x * 1000) / 1000;
+  return String(Object.is(v, -0) ? 0 : v);
+}
+const $ = id => document.getElementById(id);
+
+/* ---------- HiDPI canvas setup ---------- */
+function setupCanvas(cv) {
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10) return null;              // not laid out yet (hidden preview pane)
+  // capture the aspect ONCE, before assigning cv.width mutates the width attribute
+  if (!cv.dataset.aspect) {
+    cv.dataset.aspect = cv.getAttribute("height") / cv.getAttribute("width");
+  }
+  let dpr = window.devicePixelRatio || 1;
+  if (rect.width * dpr > 3200) dpr = 3200 / rect.width;   // stay under canvas-size limits
+  cv.width = Math.round(rect.width * dpr);
+  cv.height = Math.round(rect.width * (+cv.dataset.aspect) * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: cv.width / dpr, h: cv.height / dpr };
+}
+
+/* ---------- arrows ---------- */
+function arrow(ctx, from, to, color, width) {
+  const [x1, y1] = from, [x2, y2] = to;
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  if (len > 2) {                                     // arrowhead
+    const hs = 4 + width * 2.4;
+    const ang = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hs * Math.cos(ang - 0.42), y2 - hs * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - hs * Math.cos(ang + 0.42), y2 - hs * Math.sin(ang + 0.42));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- main drawing ---------- */
+const plane = document.getElementById("plane");
+let worldCache = null;   // {W, Winv} for pointer handling
+
+function drawPlane() {
+  const s = setupCanvas(plane);
+  if (!s) return;                 // ResizeObserver redraws once the canvas has a size
+  const { ctx, w, h } = s;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  const S = Math.min(w, h) / (2 * (VIEW + 0.4));
+  const W = p => [cx + p[0] * S, cy - p[1] * S];               // world -> screen
+  const Winv = q => [(q[0] - cx) / S, (cy - q[1]) / S];        // screen -> world
+  worldCache = { W, Winv };
+  const A = state.A;
+  const N = Math.ceil(VIEW) + 2;      // grid extent in world units
+  const EXT = N + 6;                  // how far lines run (clipped by canvas)
+  const c1 = [A[0], A[2]], c2 = [A[1], A[3]];      // columns A e1, A e2
+  const D = det(A);
+  const n1 = Math.hypot(c1[0], c1[1]), n2 = Math.hypot(c2[0], c2[1]);
+  const flat = Math.abs(D) <= 1e-9 * Math.max(1, n1 * n2);   // collinear columns, up to rounding
+  const signColor = css(D > 0 ? "--series-3" : "--negative");
+
+  // square grid
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = css("--grid");
+  for (let k = -N; k <= N; k++) {
+    ctx.beginPath();
+    let p = W([k, -EXT]); ctx.moveTo(p[0], p[1]);
+    p = W([k, EXT]); ctx.lineTo(p[0], p[1]);
+    p = W([-EXT, k]); ctx.moveTo(p[0], p[1]);
+    p = W([EXT, k]); ctx.lineTo(p[0], p[1]);
+    ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle = css("--baseline");
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  let p = W([-EXT, 0]); ctx.moveTo(p[0], p[1]);
+  p = W([EXT, 0]); ctx.lineTo(p[0], p[1]);
+  p = W([0, -EXT]); ctx.moveTo(p[0], p[1]);
+  p = W([0, EXT]); ctx.lineTo(p[0], p[1]);
+  ctx.stroke();
+  // axis tick labels at 1
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillStyle = css("--muted");
+  ctx.textAlign = "center";
+  p = W([1, 0]); ctx.fillText("1", p[0], p[1] + 14);
+  p = W([0, 1]); ctx.fillText("1", p[0] - 10, p[1] + 4);
+
+  // unit square (area 1), dashed
+  const O = W([0, 0]);
+  ctx.save();
+  ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  [[1, 0], [1, 1], [0, 1]].forEach((c, i) => { const q = W(c); i === 0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); });
+  ctx.stroke();
+  ctx.restore();
+
+  // parallelogram 0, Ae1, Ae1 + Ae2, Ae2: green if det A > 0, red if det A < 0
+  const corners = [[0, 0], c1, [c1[0] + c2[0], c1[1] + c2[1]], c2].map(W);
+  ctx.beginPath();
+  corners.forEach((q, i) => { i === 0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1]); });
+  ctx.closePath();
+  if (!flat) {
+    ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = signColor; ctx.fill(); ctx.restore();
+  }
+  ctx.strokeStyle = flat ? css("--muted") : signColor;
+  ctx.lineWidth = 1.4; ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // the turn from Ae1 to Ae2 through the angle smaller than 180°: its direction is the sign of det A
+  if (!flat && n1 > 0.6 && n2 > 0.6) {
+    const t1 = Math.atan2(c1[1], c1[0]), t2 = Math.atan2(c2[1], c2[0]);
+    const r = 0.45 * S;
+    // screen y points down, so world angle t is drawn at canvas angle −t;
+    // a counterclockwise turn in the world (det A > 0) is anticlockwise on the canvas
+    ctx.strokeStyle = signColor; ctx.fillStyle = signColor; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(O[0], O[1], r, -t1, -t2, D > 0); ctx.stroke();
+    // arrowhead at the end of the arc, pointing along the direction of the turn
+    const ex = O[0] + r * Math.cos(t2), ey = O[1] - r * Math.sin(t2);
+    const sgn = D > 0 ? 1 : -1;                         // +1: counterclockwise in the world
+    const dir = Math.atan2(-sgn * Math.cos(t2), -sgn * Math.sin(t2));   // screen direction of travel
+    ctx.beginPath();
+    ctx.moveTo(ex + 3 * Math.cos(dir), ey + 3 * Math.sin(dir));
+    ctx.lineTo(ex - 7 * Math.cos(dir - 0.5), ey - 7 * Math.sin(dir - 0.5));
+    ctx.lineTo(ex - 7 * Math.cos(dir + 0.5), ey - 7 * Math.sin(dir + 0.5));
+    ctx.closePath(); ctx.fill();
+  }
+
+  // the columns
+  arrow(ctx, O, W(c1), css("--series-1"), 2.6);
+  arrow(ctx, O, W(c2), css("--series-2"), 2.6);
+
+  // draggable handles on the tips (2px surface ring)
+  [[c1, "--series-1"], [c2, "--series-2"]].forEach(([c, col]) => {
+    const q = W(c);
+    ctx.fillStyle = css(col);
+    ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = css("--surface-1"); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, 2 * Math.PI); ctx.stroke();
+  });
+
+  // labels, placed on the side away from the other column so they stay outside the parallelogram
+  ctx.font = "12.5px system-ui, sans-serif";
+  ctx.fillStyle = css("--text-primary");
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lbl = (c, other, txt) => {
+    const q = W(c);
+    let dx = c[0] - other[0], dy = c[1] - other[1];
+    if (Math.hypot(dx, dy) < 1e-9) { dx = c[0]; dy = c[1]; }
+    const n = Math.hypot(dx, dy) || 1;
+    ctx.fillText(txt, q[0] + 20 * dx / n, q[1] - 20 * dy / n);
+  };
+  lbl(c1, c2, "Ae₁");
+  lbl(c2, c1, "Ae₂");
+  ctx.textBaseline = "alphabetic";
+}
+
+/* ---------- pointer interaction: drag the tips of the columns ---------- */
+let dragging = null;    // null | 1 | 2  (which column is being dragged)
+
+function pointerWorld(ev) {
+  const rect = plane.getBoundingClientRect();
+  return worldCache.Winv([ev.clientX - rect.left, ev.clientY - rect.top]);
+}
+function nearTip(ev) {
+  const rect = plane.getBoundingClientRect();
+  const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  const A = state.A;
+  const q1 = worldCache.W([A[0], A[2]]), q2 = worldCache.W([A[1], A[3]]);
+  const d1 = Math.hypot(x - q1[0], y - q1[1]), d2 = Math.hypot(x - q2[0], y - q2[1]);
+  if (Math.min(d1, d2) >= 15) return null;
+  return d1 <= d2 ? 1 : 2;
+}
+plane.addEventListener("pointerdown", ev => {
+  if (!worldCache) return;
+  const tip = nearTip(ev);
+  if (tip) {
+    dragging = tip;
+    plane.setPointerCapture(ev.pointerId);
+  }
+});
+plane.addEventListener("pointermove", ev => {
+  if (!worldCache) return;
+  if (dragging) {
+    const p = pointerWorld(ev);
+    const lim = v => Math.max(-VIEW, Math.min(VIEW, v));   // keep the tip inside the visible plane
+    const sx = Math.round(lim(p[0]) / SNAP) / (1 / SNAP) + 0;  // multiples of SNAP, e.g. 0.3 not 0.30000000000000004;
+    const sy = Math.round(lim(p[1]) / SNAP) / (1 / SNAP) + 0;  // "+ 0" turns -0 into 0
+    if (dragging === 1) { state.A[0] = sx; state.A[2] = sy; }
+    else                { state.A[1] = sx; state.A[3] = sy; }
+    update();
+    return;
+  }
+  plane.style.cursor = nearTip(ev) ? "grab" : "crosshair";
+});
+function endDrag() { dragging = null; }
+plane.addEventListener("pointerup", endDrag);
+plane.addEventListener("pointercancel", endDrag);
+
+/* ---------- controls ---------- */
+["a11", "a12", "a21", "a22"].forEach((id, i) => {
+  $(id).addEventListener("input", e => {
+    const x = parseFloat(e.target.value);
+    if (!isFinite(x)) return;
+    state.A[i] = x;
+    update(false);          // don't overwrite the entry being typed
+  });
+});
+
+/* ---------- readouts & sync ---------- */
+function showMath(el, tex, text) {
+  if (typeof katex !== "undefined") katex.render(tex, el);
+  else el.textContent = text;
+}
+function update(syncInputs = true) {
+  const A = state.A;
+  if (syncInputs) {
+    ["a11", "a12", "a21", "a22"].forEach((id, i) => { $(id).value = entry(A[i]); });
+  }
+  const D = det(A);
+  const e = A.map(entry);
+  const d2 = fmt(D).replace(/,/g, "{,}"), a2 = fmt(Math.abs(D)).replace(/,/g, "{,}");
+  showMath($("r-det"),
+    "\\det A = (" + e[0] + ")(" + e[3] + ") - (" + e[1] + ")(" + e[2] + ") = " + d2,
+    "det A = (" + e[0] + ")(" + e[3] + ") − (" + e[1] + ")(" + e[2] + ") = " + fmt(D));
+  showMath($("r-area"),
+    "\\text{area} = |\\det A| = " + a2,
+    "area = |det A| = " + fmt(Math.abs(D)));
+  drawPlane();
+}
+
+window.addEventListener("resize", () => update(false));
+window.addEventListener("load", () => update(false));
+if (window.ResizeObserver) {
+  // redraw when the pane first gives the canvas a size (or later resizes it);
+  // rAF-debounced and width-gated so the bitmap resize can't feed back into the observer
+  let lastObsW = -1, rafPending = false;
+  new ResizeObserver(entries => {
+    const wNow = Math.round(entries[entries.length - 1].contentRect.width);
+    if (wNow === lastObsW || rafPending) return;
+    lastObsW = wNow;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; update(false); });
+  }).observe(plane);
+}
+if (window.matchMedia) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => update(false));
+}
+
+/* ---------- init ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\(", right: "\\)", display: false }
+      ]
+    });
+  }
+  update();
+});
+</script>
+</body>
+</html>

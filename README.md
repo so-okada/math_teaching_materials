@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 57 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 58 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -20,6 +20,7 @@ A collection of 57 interactive, browser-based visualizations for teaching mathem
 | [Inverse Matrices: A Food Calculator](https://so-okada.github.io/math_teaching_materials/inverse_matrices_food_calc.html) | Linear Algebra | Inverse matrix, determinant, adjugate, linear systems |
 | [Linear Transformations of the Plane](https://so-okada.github.io/math_teaching_materials/linear_transformations_of_the_plane.html) | Linear Algebra | Matrix as a map of the plane, column picture, rotation, shear, reflection, projection |
 | [Eigenvectors by Hand](https://so-okada.github.io/math_teaching_materials/eigenvectors_by_hand.html) | Linear Algebra | Eigenvectors, eigenvalues, invariant directions |
+| [Determinant as Area](https://so-okada.github.io/math_teaching_materials/determinant_as_area.html) | Linear Algebra | Determinant, signed area, orientation |
 | [Complex Multiplication on the Gauss Plane](https://so-okada.github.io/math_teaching_materials/complex_multiplication.html) | Complex Numbers | Polar form, rotation and scaling, 2×2 matrix representation |
 | [Euler's Formula](https://so-okada.github.io/math_teaching_materials/euler_formula_demo.html) | Complex Numbers | Exponential series, partial sums, unit circle |
 | [Stirling's Formula](https://so-okada.github.io/math_teaching_materials/stirling_formula.html) | Approximation Theory | Factorial, asymptotic analysis |
@@ -351,6 +352,23 @@ that is, when $A\vec v$ lies on the line through the origin and $\vec v$.
 - Drag on the plane to rotate $\vec v$
 - Editable matrix entries
 - Preset Choices: Symmetric, shear, rotation, reflection, and scaling
+
+---
+
+### [Determinant as Area](https://so-okada.github.io/math_teaching_materials/determinant_as_area.html)
+**File:** `determinant_as_area.html`
+
+Drag the two columns of a $2\times 2$ matrix $A$ and see the parallelogram they span, colored by the sign of $\det A$.
+
+**Mathematical Background:**
+
+$$\det A = \det\begin{pmatrix} a & b \cr c & d \end{pmatrix} = ad - bc,$$
+
+and $|\det A|$ is the area of the parallelogram spanned by the vectors $A\vec e_1$ and $A\vec e_2$.
+
+**Controls:**
+- Drag the tips of $A\vec e_1$ and $A\vec e_2$
+- Editable matrix entries
 
 ---
 
@@ -732,7 +750,11 @@ Each body moves on a Kepler ellipse. With $t$ in years, $E$ the eccentric anomal
 $$\mathbf{r}(t) = R(\varpi)\begin{pmatrix} a\cos E - ae \cr a\sqrt{1-e^2}\sin E \end{pmatrix},
 \qquad E - e\sin E = \frac{2\pi t}{T}.$$
 
-The geocentric position is the difference $\mathbf{r}_{\mathrm{geo}}(t) = \mathbf{r}_{\text{planet}}(t) - \mathbf{r}_{\text{Earth}}(t)$, which produces retrograde loops without any physical mechanism.
+The geocentric position is the difference
+
+$$\mathbf{r}_{\mathrm{geo}}(t) = \mathbf{r}_{\text{planet}}(t) - \mathbf{r}_{\text{Earth}}(t),$$
+
+which produces retrograde loops without any physical mechanism.
 
 Writing the geocentric path as a complex-valued function $z(t)$ and expanding it in a Fourier series,
 
@@ -960,7 +982,7 @@ which diverges as $L \to \infty$ for every fixed $t > 0$.
 Taylor polynomials $P_n$ morphing toward $f$ as the degree $n$ grows, with the interval of convergence shaded and the error plotted on a log scale.
 
 **Mathematical Background:**
-The degree-$n$ Taylor polynomial of $f$ centred at $a$ is
+The Taylor polynomial of degree $n$ of $f$ centred at $a$ is
 $$P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x-a)^k.$$
 Inside $|x - a| < R$ the polynomials converge to $f$; for $1/(1+x^2)$ and $\arctan x$ the radius $R = \sqrt{1+a^2}$ is the distance from $a$ to the complex singularities $\pm i$.
 
@@ -1170,7 +1192,7 @@ and the two solutions are $J = A + \ell\hat{u} \pm h\hat{u}^{\perp}$, where $\ha
 - **Crank angle $\theta$**: Drag on the canvas or use the slider to drive the linkage
 - **Animation speed**: Crank rate in rpm, with play/pause and reset
 - **Construction stage**: Step through the eight circle-intersection stages from crank to foot $S$
-- **Mutate one length**: Select a rod $a$–$m$ and scale it to perturb the holy numbers
+- **Mutate one length**: Select a rod from $a$ to $m$ and scale it to perturb the holy numbers
 - **Tiny random test**: Apply small random rod perturbations; **Reset rods** restores Jansen's values
 - **Show trace, Zoom, Rod thickness**: Display options for the foot path and figure
 - **Live construction checks**: Flags any stage where the two circles fail to intersect
@@ -1287,6 +1309,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `shen_kuo_huiyuan_method_demo.html`: Uses KaTeX (CDN)
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
 - `eigenvectors_by_hand.html`: Uses KaTeX (CDN)
+- `determinant_as_area.html`: Uses KaTeX (CDN)
 - `central_limit_theorem.html`: Uses KaTeX (CDN)
 - `confidence_interval_coverage.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
