@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 54 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 55 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -19,6 +19,7 @@ A collection of 54 interactive, browser-based visualizations for teaching mathem
 | [Matrix Multiplication: A Nutrition Calculator](https://so-okada.github.io/math_teaching_materials/matrix_multiplication_nutrition.html) | Linear Algebra | Matrix–vector product, row and column pictures, inner product |
 | [Inverse Matrices: A Food Calculator](https://so-okada.github.io/math_teaching_materials/inverse_matrices_food_calc.html) | Linear Algebra | Inverse matrix, determinant, adjugate, linear systems |
 | [Linear Transformations of the Plane](https://so-okada.github.io/math_teaching_materials/linear_transformations_of_the_plane.html) | Linear Algebra | Matrix as a map of the plane, column picture, rotation, shear, reflection, projection |
+| [Eigenvectors by Hand](https://so-okada.github.io/math_teaching_materials/eigenvectors_by_hand.html) | Linear Algebra | Eigenvectors, eigenvalues, invariant directions |
 | [Complex Multiplication on the Gauss Plane](https://so-okada.github.io/math_teaching_materials/complex_multiplication.html) | Complex Numbers | Polar form, rotation and scaling, 2×2 matrix representation |
 | [Euler's Formula](https://so-okada.github.io/math_teaching_materials/euler_formula_demo.html) | Complex Numbers | Exponential series, partial sums, unit circle |
 | [Stirling's Formula](https://so-okada.github.io/math_teaching_materials/stirling_formula.html) | Approximation Theory | Factorial, asymptotic analysis |
@@ -329,6 +330,25 @@ $$A\begin{pmatrix}x\cr y\end{pmatrix} = x(A\vec e_1) + y(A\vec e_2).$$
 - Editable matrix entries 
 - Hover to see a point $p$ and its image $Ap$
 - Preset Choices: Identity, rotation, scaling, shear, reflection, and projection
+
+---
+
+### [Eigenvectors by Hand](https://so-okada.github.io/math_teaching_materials/eigenvectors_by_hand.html)
+**File:** `eigenvectors_by_hand.html`
+
+Rotate a unit vector $\vec v$ and look for the directions where its image $A\vec v$ under a $2\times 2$ matrix $A$ lines up with it.
+
+**Mathematical Background:**
+A nonzero vector $\vec v$ is an eigenvector of $A$ with eigenvalue $\lambda$ when
+
+$$A\vec v = \lambda\vec v,$$
+
+that is, when $A\vec v$ lies on the line through the origin and $\vec v$.
+
+**Controls:**
+- Drag on the plane to rotate $\vec v$
+- Editable matrix entries
+- Preset Choices: Symmetric, shear, rotation, reflection, and scaling
 
 ---
 
@@ -1226,6 +1246,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `gomboc.html`: Uses Three.js and OrbitControls (CDN)
 - `shen_kuo_huiyuan_method_demo.html`: Uses KaTeX (CDN)
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
+- `eigenvectors_by_hand.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
 - `euler_formula_demo.html`: Uses KaTeX (CDN)
 - `gravity_train_demo.html`: Uses KaTeX (CDN)
