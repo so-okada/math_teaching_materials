@@ -1,0 +1,325 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Coverage — Interactive Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;  /* intervals that contain μ */
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --accent: #2a78d6;
+    --miss: #d1342f;      /* intervals that miss μ */
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --accent: #3987e5;
+      --miss: #e5534b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body.viz-root {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 20px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  canvas { width: 100%; height: auto; display: block; }
+  /* layout size is fixed by CSS, so resizing the bitmap never re-triggers layout */
+  #chart { aspect-ratio: 900 / 380; }
+
+  .formula-hero { text-align: center; font-size: 1.12rem; padding: 8px 0 0; }
+  .note { color: var(--text-secondary); font-size: 0.9rem; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .presets button {
+    font: inherit; font-size: 0.85rem;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--baseline);
+    border-radius: 999px;
+    padding: 3px 13px;
+    cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); }
+  .presets button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .params { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 20px; }
+  @media (max-width: 760px) { .params { grid-template-columns: 1fr; } }
+  .paramrow { margin-bottom: 14px; }
+  .paramrow label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+  .paramrow input[type=range] { width: 100%; accent-color: var(--series-1); }
+
+  .charttitle { font-size: 0.95rem; margin: 14px 0 2px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0 0 6px; font-size: 0.82rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 28px; }
+  a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>Confidence Interval Coverage</h1>
+</header>
+
+<!-- ============ Interactive demo ============ -->
+<section class="panel">
+  <div class="formula-hero">
+    $$ \bar x - z\,\frac{\sigma}{\sqrt{n}} \;\le\; \mu \;\le\; \bar x + z\,\frac{\sigma}{\sqrt{n}} $$
+    <p class="note">Each interval is computed from a new sample of size \(n\) from \(N(\mu,\ \sigma^2)\) with known \(\sigma\). The confidence level is the proportion of such intervals that contain \(\mu\) over repeated sampling; a single interval either contains \(\mu\) or does not.</p>
+  </div>
+
+  <div class="presets" id="levels" role="group" aria-label="Confidence level">
+    <button data-level="90">90%</button>
+    <button data-level="95">95%</button>
+    <button data-level="99">99%</button>
+  </div>
+
+  <div class="params">
+    <div class="paramrow">
+      <label for="n">sample size &nbsp;<span style="color:var(--text-primary)">\(n =\) <span id="nval"></span></span></label>
+      <input type="range" id="n" min="5" max="100" value="25" step="1">
+    </div>
+    <div class="paramrow">
+      <label for="sigma">standard deviation &nbsp;<span style="color:var(--text-primary)">\(\sigma =\) <span id="sigmaval"></span></span></label>
+      <input type="range" id="sigma" min="0.5" max="2" value="1" step="0.1">
+    </div>
+  </div>
+
+  <p class="charttitle">100 confidence intervals for \(\mu\) &nbsp;(\(\mu = 0,\ z =\) <span id="zval"></span>)</p>
+  <div class="legend">
+    <span class="key"><span class="dot" style="background:var(--series-1)"></span><span>contains \(\mu\): <span id="hits"></span></span></span>
+    <span class="key"><span class="dot" style="background:var(--miss)"></span><span>misses \(\mu\): <span id="misses"></span></span></span>
+    <span class="presets" style="margin:0"><button id="draw">Draw 100 intervals</button></span>
+    <span>all draws: <span id="totalhits"></span> of <span id="total"></span> contain \(\mu\) (<span id="percent"></span>%)</span>
+  </div>
+  <canvas id="chart" width="900" height="380" aria-label="100 confidence intervals drawn as vertical segments around the line at mu"></canvas>
+</section>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/">Back to Collection</a></p>
+
+<script>
+"use strict";
+/* ---------- state ---------- */
+const state = {
+  level: "95",     // confidence level in percent, key of Z
+  n: 25,           // sample size
+  sigma: 1,        // standard deviation of the population
+  batch: [],       // the 100 intervals on screen: { mean, half, hit }
+  totalHits: 0,    // intervals containing μ over all draws with the current settings
+  total: 0         // intervals drawn with the current settings
+};
+
+const MU = 0;                 // the population is N(MU, σ²) with σ = state.sigma
+const COUNT = 100;            // intervals per draw
+const YLIM = 5;               // values shown: [−YLIM, YLIM]
+/* z with P(|Z| ≤ z) = level for standard normal Z */
+const Z = { "90": 1.6448536269514722, "95": 1.959963984540054, "99": 2.5758293035489004 };
+
+/* ---------- helpers ---------- */
+function css(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+const $ = id => document.getElementById(id);
+function gauss() {                          // standard normal, Box–Muller
+  return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+}
+
+/* ---------- sampling: COUNT samples of size n, one interval from each ---------- */
+function drawBatch() {
+  const n = state.n, sigma = state.sigma;
+  const half = Z[state.level] * sigma / Math.sqrt(n);     // half-width z·σ/√n
+  state.batch = [];
+  for (let k = 0; k < COUNT; k++) {
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += MU + sigma * gauss();
+    const mean = sum / n;                                 // sample mean x̄
+    const hit = Math.abs(mean - MU) <= half;              // x̄ − half ≤ μ ≤ x̄ + half
+    state.batch.push({ mean, half, hit });
+    if (hit) state.totalHits++;
+  }
+  state.total += COUNT;
+}
+function restart() {                        // new settings: forget the earlier draws
+  state.totalHits = 0;
+  state.total = 0;
+  drawBatch();
+}
+
+/* ---------- HiDPI canvas setup ---------- */
+function setupCanvas(cv) {
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10) return null;              // not laid out yet (hidden preview pane)
+  // capture the aspect ONCE, before assigning cv.width mutates the width attribute
+  if (!cv.dataset.aspect) {
+    cv.dataset.aspect = cv.getAttribute("height") / cv.getAttribute("width");
+  }
+  let dpr = window.devicePixelRatio || 1;
+  if (rect.width * dpr > 3200) dpr = 3200 / rect.width;   // stay under canvas-size limits
+  cv.width = Math.round(rect.width * dpr);
+  cv.height = Math.round(rect.width * (+cv.dataset.aspect) * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: cv.width / dpr, h: cv.height / dpr };
+}
+
+/* ---------- drawing ---------- */
+const M = { left: 34, right: 8, top: 10, bottom: 10 };   // plot margins (CSS px)
+
+function draw() {
+  const s = setupCanvas($("chart"));
+  if (!s) return;                 // ResizeObserver redraws once the canvas has a size
+  const { ctx, w, h } = s;
+  ctx.clearRect(0, 0, w, h);
+  const pw = w - M.left - M.right, ph = h - M.top - M.bottom;
+  const X = k => M.left + (k + 0.5) / COUNT * pw;               // k-th interval
+  const Y = v => M.top + (YLIM - v) / (2 * YLIM) * ph;
+
+  // horizontal grid and value labels
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let v = -Math.floor(YLIM); v <= YLIM; v++) {
+    if (v === MU) continue;
+    ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(M.left, Y(v)); ctx.lineTo(w - M.right, Y(v)); ctx.stroke();
+    ctx.fillStyle = css("--muted");
+    ctx.fillText(String(v), M.left - 6, Y(v));
+  }
+
+  // the intervals, clipped to the plot
+  ctx.save();
+  ctx.beginPath(); ctx.rect(M.left, M.top, pw, ph); ctx.clip();
+  const lw = Math.min(2, pw / COUNT * 0.45);
+  state.batch.forEach((b, k) => {
+    const color = css(b.hit ? "--series-1" : "--miss");
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(X(k), Y(b.mean - b.half)); ctx.lineTo(X(k), Y(b.mean + b.half)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(X(k), Y(b.mean), Math.max(lw, 1.2), 0, 2 * Math.PI); ctx.fill();
+  });
+  ctx.restore();
+
+  // the line at μ, on top
+  ctx.save();
+  ctx.strokeStyle = css("--text-primary"); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(M.left, Y(MU)); ctx.lineTo(w - M.right, Y(MU)); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = css("--text-primary");
+  ctx.fillText("μ", M.left - 6, Y(MU));
+  ctx.textBaseline = "alphabetic";
+}
+
+/* ---------- controls ---------- */
+function setLevel(key) {
+  state.level = key;
+  document.querySelectorAll("#levels button").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.level === key ? "true" : "false"));
+}
+function update() {
+  $("nval").textContent = state.n;
+  $("sigmaval").textContent = state.sigma.toFixed(1);
+  $("zval").textContent = Z[state.level].toFixed(3);
+  const hits = state.batch.filter(b => b.hit).length;
+  $("hits").textContent = hits;
+  $("misses").textContent = COUNT - hits;
+  $("totalhits").textContent = state.totalHits.toLocaleString("en-US");
+  $("total").textContent = state.total.toLocaleString("en-US");
+  $("percent").textContent = (100 * state.totalHits / state.total).toFixed(1);
+  draw();
+}
+document.querySelectorAll("#levels button").forEach(b => {
+  b.addEventListener("click", () => { setLevel(b.dataset.level); restart(); update(); });
+});
+$("n").addEventListener("input", e => { state.n = +e.target.value; restart(); update(); });
+$("sigma").addEventListener("input", e => { state.sigma = +e.target.value; restart(); update(); });
+$("draw").addEventListener("click", () => { drawBatch(); update(); });
+
+window.addEventListener("resize", draw);
+window.addEventListener("load", draw);
+if (window.ResizeObserver) {
+  // redraw when the pane first gives the canvas a size (or later resizes it);
+  // rAF-debounced and width-gated so the bitmap resize can't feed back into the observer
+  let lastObsW = -1, rafPending = false;
+  new ResizeObserver(entries => {
+    const wNow = Math.round(entries[entries.length - 1].contentRect.width);
+    if (wNow === lastObsW || rafPending) return;
+    lastObsW = wNow;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; draw(); });
+  }).observe($("chart"));
+}
+if (window.matchMedia) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+}
+
+/* ---------- init ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\(", right: "\\)", display: false }
+      ]
+    });
+  }
+  state.n = +$("n").value;
+  state.sigma = +$("sigma").value;
+  setLevel("95");
+  restart();
+  update();
+});
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 56 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 57 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -29,6 +29,7 @@ A collection of 56 interactive, browser-based visualizations for teaching mathem
 | [Maxwell's Equations FDTD](https://so-okada.github.io/math_teaching_materials/maxwell.html) | Electromagnetism | Wave propagation, finite-difference methods |
 | [Binomial to Gaussian](https://so-okada.github.io/math_teaching_materials/binomialtogaussian.html) | Probability & Statistics | Central limit theorem, de Moivre-Laplace |
 | [Central Limit Theorem](https://so-okada.github.io/math_teaching_materials/central_limit_theorem.html) | Probability & Statistics | Sample means, convergence to the normal distribution |
+| [Confidence Interval Coverage](https://so-okada.github.io/math_teaching_materials/confidence_interval_coverage.html) | Probability & Statistics | Confidence intervals, confidence level, repeated sampling |
 | [Galton Board](https://so-okada.github.io/math_teaching_materials/galton_board.html) | Probability & Statistics | Normal distribution, random walks |
 | [Probability of a Defective Product](https://so-okada.github.io/math_teaching_materials/total_probability_demo.html) | Probability & Statistics | Law of total probability, Bayes' theorem, law of large numbers |
 | [Simpson's Paradox](https://so-okada.github.io/math_teaching_materials/simpsons_paradox.html) | Probability & Statistics | Weighted averages, confounding, aggregation reversal |
@@ -558,6 +559,26 @@ $$\frac{\bar X_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} N(0,1) \quad (n \to \in
 - **Sample size $n$**: 1–50
 - **Mean $\mu$** and **variance $\sigma^2$** of the source distribution
 - **Resample**: Draw new samples
+
+---
+
+### [Confidence Interval Coverage](https://so-okada.github.io/math_teaching_materials/confidence_interval_coverage.html)
+**File:** `confidence_interval_coverage.html`
+
+100 confidence intervals for the mean, each from a new sample, with the intervals that miss $\mu$ in red.
+
+**Mathematical Background:**
+For a sample of size $n$ from $N(\mu, \sigma^2)$ with known $\sigma$, the confidence interval for $\mu$ is
+
+$$\bar x - z\frac{\sigma}{\sqrt{n}} \le \mu \le \bar x + z\frac{\sigma}{\sqrt{n}},$$
+
+where $P(|Z| \le z)$ is the confidence level for standard normal $Z$. The confidence level is the proportion of such intervals that contain $\mu$ over repeated sampling.
+
+**Controls:**
+- Confidence Level Choices: 90%, 95%, and 99%
+- **Sample size $n$**: 5–100
+- **Standard deviation $\sigma$**: 0.5–2
+- **Draw 100 intervals**: Draw new samples and add to the running count
 
 ---
 
@@ -1267,6 +1288,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
 - `eigenvectors_by_hand.html`: Uses KaTeX (CDN)
 - `central_limit_theorem.html`: Uses KaTeX (CDN)
+- `confidence_interval_coverage.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
 - `euler_formula_demo.html`: Uses KaTeX (CDN)
 - `gravity_train_demo.html`: Uses KaTeX (CDN)
