@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 58 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 59 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -21,6 +21,7 @@ A collection of 58 interactive, browser-based visualizations for teaching mathem
 | [Linear Transformations of the Plane](https://so-okada.github.io/math_teaching_materials/linear_transformations_of_the_plane.html) | Linear Algebra | Matrix as a map of the plane, column picture, rotation, shear, reflection, projection |
 | [Eigenvectors by Hand](https://so-okada.github.io/math_teaching_materials/eigenvectors_by_hand.html) | Linear Algebra | Eigenvectors, eigenvalues, invariant directions |
 | [Determinant as Area](https://so-okada.github.io/math_teaching_materials/determinant_as_area.html) | Linear Algebra | Determinant, signed area, orientation |
+| [Cross Product and Area](https://so-okada.github.io/math_teaching_materials/cross_product_as_area.html) | Linear Algebra | Cross product, area of a parallelogram, perpendicular vector |
 | [Complex Multiplication on the Gauss Plane](https://so-okada.github.io/math_teaching_materials/complex_multiplication.html) | Complex Numbers | Polar form, rotation and scaling, 2×2 matrix representation |
 | [Euler's Formula](https://so-okada.github.io/math_teaching_materials/euler_formula_demo.html) | Complex Numbers | Exponential series, partial sums, unit circle |
 | [Stirling's Formula](https://so-okada.github.io/math_teaching_materials/stirling_formula.html) | Approximation Theory | Factorial, asymptotic analysis |
@@ -369,6 +370,24 @@ and $|\det A|$ is the area of the parallelogram spanned by the vectors $A\vec e_
 **Controls:**
 - Drag the tips of $A\vec e_1$ and $A\vec e_2$
 - Editable matrix entries
+
+---
+
+### [Cross Product and Area](https://so-okada.github.io/math_teaching_materials/cross_product_as_area.html)
+**File:** `cross_product_as_area.html`
+
+Drag two vectors $\vec a$ and $\vec b$ in space and see the parallelogram they span together with their cross product $\vec a\times\vec b$.
+
+**Mathematical Background:**
+
+$$\vec a\times\vec b = (a_2b_3 - a_3b_2, a_3b_1 - a_1b_3, a_1b_2 - a_2b_1),$$
+
+and $|\vec a\times\vec b|$ is the area of the parallelogram spanned by the vectors $\vec a$ and $\vec b$. The vector $\vec a\times\vec b$ is perpendicular to both.
+
+**Controls:**
+- Drag the tips of $\vec a$ and $\vec b$
+- Editable vector components
+- Drag elsewhere to rotate the view
 
 ---
 
@@ -1310,6 +1329,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `linear_transformations_of_the_plane.html`: Uses KaTeX (CDN)
 - `eigenvectors_by_hand.html`: Uses KaTeX (CDN)
 - `determinant_as_area.html`: Uses KaTeX (CDN)
+- `cross_product_as_area.html`: Uses KaTeX (CDN)
 - `central_limit_theorem.html`: Uses KaTeX (CDN)
 - `confidence_interval_coverage.html`: Uses KaTeX (CDN)
 - `complex_multiplication.html`: Uses KaTeX (CDN)
