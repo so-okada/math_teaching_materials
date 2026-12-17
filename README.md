@@ -203,9 +203,7 @@ Drag a square over a vector field $\vec A$ on the plane and compare the flux of 
 
 **Mathematical Background:**
 
-$$\text{div }\vec A = \frac{\partial A_x}{\partial x} + \frac{\partial A_y}{\partial y},$$
-
-and $\text{div }\vec A$ at a point is the limit of the flux of $\vec A$ out of a square around the point, divided by the area of the square, as the square shrinks to the point.
+$$\text{div }\vec A = \frac{\partial A_x}{\partial x} + \frac{\partial A_y}{\partial y}$$
 
 **Controls:**
 - Drag the square on the plane
