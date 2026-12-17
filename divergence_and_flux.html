@@ -1,0 +1,487 @@
+<!-- Part of https://github.com/so-okada/math_teaching_materials -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divergence and Flux — Interactive Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;  /* the vector field A */
+    --series-3: #1baf7a;  /* flux out of the square */
+    --accent: #2a78d6;
+    --negative: #d1342f;  /* flux into the square */
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-3: #199e70;
+      --accent: #3987e5;
+      --negative: #e5534b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body.viz-root {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 20px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .grid2 { display: grid; grid-template-columns: minmax(360px, 1.4fr) 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  canvas { width: 100%; height: auto; display: block; touch-action: none; }
+  /* layout size is fixed by CSS, so resizing the bitmap never re-triggers layout */
+  #plane { cursor: crosshair; aspect-ratio: 1 / 1; }
+
+  .formula-hero { text-align: center; font-size: 1.12rem; padding: 8px 0 0; }
+  .note { color: var(--text-secondary); font-size: 0.9rem; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
+  .presets button {
+    font: inherit; font-size: 0.85rem;
+    color: var(--text-primary);
+    background: var(--surface-1);
+    border: 1px solid var(--baseline);
+    border-radius: 999px;
+    padding: 3px 13px;
+    cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); }
+  .presets button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .paramrow label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 2px; }
+  .paramrow input[type=range] { width: 100%; accent-color: var(--series-1); }
+
+  .readout { margin-top: 14px; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .readout div { margin-bottom: 6px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: baseline; }
+
+  .legend { margin-top: 14px; font-size: 0.85rem; color: var(--text-secondary); }
+  .legend div { margin-bottom: 2px; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  footer { color: var(--muted); font-size: 0.8rem; margin-top: 28px; }
+  a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>Divergence and Flux</h1>
+</header>
+
+<!-- ============ Interactive demo ============ -->
+<section class="panel">
+  <div class="formula-hero">
+    $$ \operatorname{div}\vec A \;=\; \frac{\partial A_x}{\partial x} + \frac{\partial A_y}{\partial y} $$
+  </div>
+
+  <div class="grid2">
+    <div>
+      <canvas id="plane" width="460" height="460" aria-label="Coordinate plane with the vector field A and a square whose outward flux is shown side by side"></canvas>
+    </div>
+    <div>
+      <div class="presets" id="presets" role="group" aria-label="Vector field A">
+        <button data-preset="linear" aria-label="A = (a x, b y)">\((ax,\;by)\)</button>
+        <button data-preset="rotation" aria-label="A = (−a y, b x)">\((-ay,\;bx)\)</button>
+        <button data-preset="waves" aria-label="A = (a sin x, b sin y)">\((a\sin x,\;b\sin y)\)</button>
+      </div>
+
+      <div class="readout">
+        <div id="r-field"></div>
+        <div id="r-fielddiv"></div>
+      </div>
+
+      <div class="paramrow">
+        <label for="ca">\(a\) &nbsp;<span id="aval" style="color:var(--text-primary)"></span></label>
+        <input type="range" id="ca" min="-2" max="2" value="1" step="0.1">
+      </div>
+      <div class="paramrow">
+        <label for="cb">\(b\) &nbsp;<span id="bval" style="color:var(--text-primary)"></span></label>
+        <input type="range" id="cb" min="-2" max="2" value="1" step="0.1">
+      </div>
+      <div class="paramrow">
+        <label for="side">side of the square &nbsp;<span id="sideval" style="color:var(--text-primary)"></span></label>
+        <input type="range" id="side" min="0.1" max="2" value="1" step="0.1">
+      </div>
+      <p class="note" style="margin-top:2px">Drag the square on the plane, change its side, or pick a vector field \(\vec A\) and its coefficients \(a\) and \(b\).</p>
+
+      <div class="readout">
+        <div id="r-flux"></div>
+        <div id="r-ratio"></div>
+        <div id="r-div"></div>
+      </div>
+
+      <div class="legend">
+        <div><span class="dot" style="background:var(--series-3)"></span>flux out of the square through a side</div>
+        <div><span class="dot" style="background:var(--negative)"></span>flux into the square through a side</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer style="text-align:center; padding:16px 20px 20px; border-top:1px solid #d0d0cc; font-family:var(--font-ui); font-size:0.88em; line-height:1.8;">
+  <a href="https://so-okada.github.io/math_teaching_materials/" style="color:var(--accent);">https://so-okada.github.io/math_teaching_materials/</a><br>
+  <a href="https://github.com/so-okada/math_teaching_materials" style="color:var(--accent);">https://github.com/so-okada/math_teaching_materials</a>
+</footer>
+<p style="text-align:center"><a href="https://so-okada.github.io/math_teaching_materials/">Back to Collection</a></p>
+
+<script>
+"use strict";
+/* ---------- vector fields with coefficients a and b ----------
+   A(x, y, a, b) = [A_x, A_y]  and  div(x, y, a, b) = ∂A_x/∂x + ∂A_y/∂y,  with their TeX forms.  */
+const FIELDS = {
+  linear:   { tex: "(ax,\\;by)",                 divTex: "a + b",
+              A: (x, y, a, b) => [a * x, b * y],
+              div: (x, y, a, b) => a + b },
+  rotation: { tex: "(-ay,\\;bx)",                divTex: "0 + 0 = 0",
+              A: (x, y, a, b) => [-a * y, b * x],
+              div: () => 0 },
+  waves:    { tex: "(a\\sin x,\\;b\\sin y)",   divTex: "a\\cos x + b\\cos y",
+              A: (x, y, a, b) => [a * Math.sin(x), b * Math.sin(y)],
+              div: (x, y, a, b) => a * Math.cos(x) + b * Math.cos(y) }
+};
+
+/* ---------- state ---------- */
+const state = {
+  field: "linear",
+  a: 1, b: 1,             // coefficients of the field
+  p: [1, 0.5],            // centre of the square
+  h: 1                    // side of the square
+};
+const currentA = () => {  // the field with the current coefficients, as a function of (x, y)
+  const F = FIELDS[state.field], a = state.a, b = state.b;
+  return (x, y) => F.A(x, y, a, b);
+};
+
+const VIEW = 3.4;         // world coordinates shown: [-VIEW, VIEW]^2 (plus margin)
+const FIELD = 3;          // field arrows are drawn on [-FIELD, FIELD]^2, and the square stays inside it
+const SNAP = 0.1;         // drag snap for the centre
+const SPACING = 0.5;      // spacing of the field arrows
+const CMAX = 2;           // the coefficients a and b run over [-CMAX, CMAX]
+const ARROW_MAX = 0.6;    // world length of the longest field arrow when a = b = CMAX
+
+/* ---------- helpers ---------- */
+function css(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+function fmt(x, digits = 2) {
+  let v = Number(x);
+  if (Math.abs(v) < 0.5 * Math.pow(10, -digits)) v = 0;   // no "-0.00"
+  return v.toLocaleString("en-US",
+    { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+const $ = id => document.getElementById(id);
+/* the centre stays in [-pmax, pmax]^2 (a multiple of SNAP), so that the square stays in [-FIELD, FIELD]^2 */
+function pmax() {
+  return Math.floor((FIELD - state.h / 2) / SNAP + 1e-9) / (1 / SNAP);
+}
+function clampCentre(v) {           // to a multiple of SNAP in [-pmax, pmax], e.g. 0.3 not 0.30000000000000004;
+  const m = pmax();                 // "+ 0" turns -0 into 0
+  return Math.round(Math.max(-m, Math.min(m, v)) / SNAP) / (1 / SNAP) + 0;
+}
+
+/* ---------- flux through the sides of the square ----------
+   5-point Gauss–Legendre quadrature on each side.
+   The outward normals are +x (right), −x (left), +y (top), −y (bottom).  */
+const GL_T = [0, -0.5384693101056831, 0.5384693101056831, -0.9061798459386640, 0.9061798459386640];
+const GL_W = [0.5688888888888889, 0.4786286704993665, 0.4786286704993665, 0.2369268850561891, 0.2369268850561891];
+function sideFluxes(A, p, h) {
+  const k = h / 2, [x0, y0] = p;
+  let right = 0, left = 0, top = 0, bottom = 0;
+  for (let i = 0; i < 5; i++) {
+    const t = k * GL_T[i], w = k * GL_W[i];
+    right  += w * A(x0 + k, y0 + t)[0];
+    left   -= w * A(x0 - k, y0 + t)[0];
+    top    += w * A(x0 + t, y0 + k)[1];
+    bottom -= w * A(x0 + t, y0 - k)[1];
+  }
+  return { right, left, top, bottom, total: right + left + top + bottom };
+}
+/* scale of the field arrows, the same for all a and b:
+   with a = b = CMAX the longest arrow in the view has world length ARROW_MAX */
+function arrowScale(F) {
+  const A = (x, y) => F.A(x, y, CMAX, CMAX);
+  let m = 0;
+  const N = Math.round(FIELD / SPACING);
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+    const v = A(i * SPACING, j * SPACING);
+    m = Math.max(m, Math.hypot(v[0], v[1]));
+  }
+  return m > 0 ? ARROW_MAX / m : 0;
+}
+
+/* ---------- HiDPI canvas setup ---------- */
+function setupCanvas(cv) {
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10) return null;              // not laid out yet (hidden preview pane)
+  // capture the aspect ONCE, before assigning cv.width mutates the width attribute
+  if (!cv.dataset.aspect) {
+    cv.dataset.aspect = cv.getAttribute("height") / cv.getAttribute("width");
+  }
+  let dpr = window.devicePixelRatio || 1;
+  if (rect.width * dpr > 3200) dpr = 3200 / rect.width;   // stay under canvas-size limits
+  cv.width = Math.round(rect.width * dpr);
+  cv.height = Math.round(rect.width * (+cv.dataset.aspect) * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: cv.width / dpr, h: cv.height / dpr };
+}
+
+/* ---------- arrows ---------- */
+function arrow(ctx, from, to, color, width) {
+  const [x1, y1] = from, [x2, y2] = to;
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  if (len > 2) {                                     // arrowhead, never longer than half the arrow
+    const hs = Math.min(4 + width * 2.4, 0.5 * len);
+    const ang = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hs * Math.cos(ang - 0.42), y2 - hs * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - hs * Math.cos(ang + 0.42), y2 - hs * Math.sin(ang + 0.42));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- main drawing ---------- */
+const plane = document.getElementById("plane");
+let worldCache = null;   // {W, Winv} for pointer handling
+
+function drawPlane() {
+  const s = setupCanvas(plane);
+  if (!s) return;                 // ResizeObserver redraws once the canvas has a size
+  const { ctx, w, h } = s;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  const S = Math.min(w, h) / (2 * (VIEW + 0.5));
+  const W = p => [cx + p[0] * S, cy - p[1] * S];               // world -> screen
+  const Winv = q => [(q[0] - cx) / S, (cy - q[1]) / S];        // screen -> world
+  worldCache = { W, Winv };
+  const F = FIELDS[state.field], A = currentA();
+  const N = Math.ceil(VIEW) + 2;      // grid extent in world units
+  const EXT = N + 6;                  // how far lines run (clipped by canvas)
+
+  // square grid
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = css("--grid");
+  for (let k = -N; k <= N; k++) {
+    ctx.beginPath();
+    let p = W([k, -EXT]); ctx.moveTo(p[0], p[1]);
+    p = W([k, EXT]); ctx.lineTo(p[0], p[1]);
+    p = W([-EXT, k]); ctx.moveTo(p[0], p[1]);
+    p = W([EXT, k]); ctx.lineTo(p[0], p[1]);
+    ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle = css("--baseline");
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  let p = W([-EXT, 0]); ctx.moveTo(p[0], p[1]);
+  p = W([EXT, 0]); ctx.lineTo(p[0], p[1]);
+  p = W([0, -EXT]); ctx.moveTo(p[0], p[1]);
+  p = W([0, EXT]); ctx.lineTo(p[0], p[1]);
+  ctx.stroke();
+  // axis names and tick labels at 1
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillStyle = css("--muted");
+  ctx.textAlign = "center";
+  p = W([1, 0]); ctx.fillText("1", p[0], p[1] + 14);
+  p = W([0, 1]); ctx.fillText("1", p[0] - 10, p[1] + 4);
+  ctx.fillText("x", w - 9, cy + 14);
+  ctx.fillText("y", cx - 10, 12);
+
+  // the vector field A: an arrow from each grid point, all with the same scale
+  const scale = arrowScale(F);
+  const M = Math.round(FIELD / SPACING);
+  const fieldColor = css("--series-1");
+  ctx.save();
+  ctx.globalAlpha = 0.7;
+  for (let i = -M; i <= M; i++) for (let j = -M; j <= M; j++) {
+    const x = i * SPACING, y = j * SPACING;
+    const v = A(x, y);
+    arrow(ctx, W([x, y]), W([x + scale * v[0], y + scale * v[1]]), fieldColor, 1.2);
+  }
+  ctx.restore();
+
+  // the square, colored by the sign of the flux out of it (as displayed)
+  const [x0, y0] = state.p, k = state.h / 2;
+  const flux = sideFluxes(A, state.p, state.h);
+  const ratio = flux.total / (state.h * state.h);
+  const zero = Math.abs(ratio) < 0.0005;             // shown as 0.000
+  const signColor = css(zero ? "--muted" : ratio > 0 ? "--series-3" : "--negative");
+  const c1 = W([x0 - k, y0 + k]), c2 = W([x0 + k, y0 - k]);    // top-left and bottom-right corners
+  if (!zero) {
+    ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = signColor;
+    ctx.fillRect(c1[0], c1[1], c2[0] - c1[0], c2[1] - c1[1]); ctx.restore();
+  }
+  ctx.strokeStyle = signColor; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+  ctx.strokeRect(c1[0], c1[1], c2[0] - c1[0], c2[1] - c1[1]);
+
+  // on each side: the mean outward component of A (side flux / side length), drawn from the
+  // midpoint at twice the scale of the field arrows; outwards if positive, inwards if negative
+  [[flux.right,  [x0 + k, y0], [1, 0]],
+   [flux.left,   [x0 - k, y0], [-1, 0]],
+   [flux.top,    [x0, y0 + k], [0, 1]],
+   [flux.bottom, [x0, y0 - k], [0, -1]]].forEach(([f, m, n]) => {
+    const len = 2 * scale * f / state.h;             // signed world length
+    if (Math.abs(len) * S < 1) return;
+    arrow(ctx, W(m), W([m[0] + len * n[0], m[1] + len * n[1]]),
+          css(f > 0 ? "--series-3" : "--negative"), 2.6);
+  });
+
+  // centre of the square (2px surface ring)
+  const q = W(state.p);
+  ctx.fillStyle = css("--text-primary");
+  ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = css("--surface-1"); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 2 * Math.PI); ctx.stroke();
+}
+
+/* ---------- pointer interaction: drag the square ---------- */
+let dragging = false;
+
+function moveTo(ev) {
+  const rect = plane.getBoundingClientRect();
+  const p = worldCache.Winv([ev.clientX - rect.left, ev.clientY - rect.top]);
+  state.p = [clampCentre(p[0]), clampCentre(p[1])];
+  update();
+}
+plane.addEventListener("pointerdown", ev => {
+  if (!worldCache) return;
+  dragging = true;
+  plane.setPointerCapture(ev.pointerId);
+  moveTo(ev);
+});
+plane.addEventListener("pointermove", ev => {
+  if (worldCache && dragging) moveTo(ev);
+});
+function endDrag() { dragging = false; }
+plane.addEventListener("pointerup", endDrag);
+plane.addEventListener("pointercancel", endDrag);
+
+/* ---------- controls ---------- */
+function setField(key) {
+  state.field = key;
+  document.querySelectorAll("#presets button").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.preset === key ? "true" : "false"));
+}
+document.querySelectorAll("#presets button").forEach(b => {
+  b.addEventListener("click", () => { setField(b.dataset.preset); update(); });
+});
+$("ca").addEventListener("input", e => { state.a = +e.target.value; update(); });
+$("cb").addEventListener("input", e => { state.b = +e.target.value; update(); });
+$("side").addEventListener("input", e => {
+  state.h = +e.target.value;
+  state.p = state.p.map(clampCentre);     // a larger square may have to move back inside
+  update();
+});
+
+/* ---------- readouts ---------- */
+function showMath(el, tex, text) {
+  if (typeof katex !== "undefined") katex.render(tex, el);
+  else el.textContent = text;
+}
+function update() {
+  const F = FIELDS[state.field];
+  const [x0, y0] = state.p, h = state.h;
+  const flux = sideFluxes(currentA(), state.p, h).total;
+  const div = F.div(x0, y0, state.a, state.b);
+  const area = h * h;
+  const pt = "(" + fmt(x0, 1) + ",\\;" + fmt(y0, 1) + ")";
+  $("aval").textContent = fmt(state.a, 1);
+  $("bval").textContent = fmt(state.b, 1);
+  $("sideval").textContent = fmt(h, 1);
+  showMath($("r-field"), "\\vec A = " + F.tex, "A = " + F.tex);
+  showMath($("r-fielddiv"), "\\operatorname{div}\\vec A = " + F.divTex, "div A = " + F.divTex);
+  showMath($("r-flux"),
+    "\\text{flux out of the square} = " + fmt(flux, 4),
+    "flux out of the square = " + fmt(flux, 4));
+  showMath($("r-ratio"),
+    "\\dfrac{\\text{flux}}{\\text{area}} = \\dfrac{" + fmt(flux, 4) + "}{" + fmt(area, 4) + "} = " + fmt(flux / area, 3),
+    "flux / area = " + fmt(flux, 4) + " / " + fmt(area, 4) + " = " + fmt(flux / area, 3));
+  showMath($("r-div"),
+    "\\operatorname{div}\\vec A \\text{ at } " + pt + " = " + fmt(div, 3),
+    "div A at (" + fmt(x0, 1) + ", " + fmt(y0, 1) + ") = " + fmt(div, 3));
+  drawPlane();
+}
+
+window.addEventListener("resize", update);
+window.addEventListener("load", update);
+if (window.ResizeObserver) {
+  // redraw when the pane first gives the canvas a size (or later resizes it);
+  // rAF-debounced and width-gated so the bitmap resize can't feed back into the observer
+  let lastObsW = -1, rafPending = false;
+  new ResizeObserver(entries => {
+    const wNow = Math.round(entries[entries.length - 1].contentRect.width);
+    if (wNow === lastObsW || rafPending) return;
+    lastObsW = wNow;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; update(); });
+  }).observe(plane);
+}
+if (window.matchMedia) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+}
+
+/* ---------- init ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\(", right: "\\)", display: false }
+      ]
+    });
+  }
+  setField("linear");
+  update();
+});
+</script>
+</body>
+</html>

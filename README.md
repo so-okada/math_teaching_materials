@@ -1,6 +1,6 @@
 # Mathematical Teaching Demonstrations
 
-A collection of 59 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
+A collection of 60 interactive, browser-based visualizations for teaching mathematical concepts. All applications are standalone HTML files requiring no installation—simply open in any modern browser. The demos are subject to rounding and approximation errors.
 
 ## Contents
 
@@ -12,6 +12,7 @@ A collection of 59 interactive, browser-based visualizations for teaching mathem
 | [Brachistochrone](https://so-okada.github.io/math_teaching_materials/brachistochrone.html) | Calculus of Variations | Cycloid, fastest descent, variational problems |
 | [Brachistochrone Through the Earth](https://so-okada.github.io/math_teaching_materials/gravity_train_demo.html) | Calculus of Variations | Gravity train, hypocycloid, cycloid |
 | [Double Integral Visualizer](https://so-okada.github.io/math_teaching_materials/indefinite_integral.html) | Multivariable Calculus | Improper integrals, convergence criteria |
+| [Divergence and Flux](https://so-okada.github.io/math_teaching_materials/divergence_and_flux.html) | Multivariable Calculus | Divergence of a vector field, flux through a closed curve |
 | [Ellipse Billiard](https://so-okada.github.io/math_teaching_materials/ellipse_billiard.html) | Conic Sections | Focal properties, reflection law |
 | [Parabola](https://so-okada.github.io/math_teaching_materials/parabola.html) | Conic Sections | Focus, directrix, reflection of parallel rays |
 | [Rule of 72](https://so-okada.github.io/math_teaching_materials/rule_of_72.html) | Financial Mathematics | Compound interest, exponential growth |
@@ -192,6 +193,25 @@ $$I = \left(\int_{1}^{\infty} x^{-n} dx\right)^2$$
 - **Parameter n** (0.1–6.0): Exponent in the integrand
 - **Drag**: Rotate the 3D surface plot
 - Live MathJax rendering of step-by-step calculation
+
+---
+
+### [Divergence and Flux](https://so-okada.github.io/math_teaching_materials/divergence_and_flux.html)
+**File:** `divergence_and_flux.html`
+
+Drag a square over a vector field $\vec A$ on the plane and compare the flux of $\vec A$ out of the square, divided by the area of the square, with $\text{div }\vec A$ at its centre.
+
+**Mathematical Background:**
+
+$$\text{div }\vec A = \frac{\partial A_x}{\partial x} + \frac{\partial A_y}{\partial y},$$
+
+and $\text{div }\vec A$ at a point is the limit of the flux of $\vec A$ out of a square around the point, divided by the area of the square, as the square shrinks to the point.
+
+**Controls:**
+- Drag the square on the plane
+- **Side of the square** (0.1 to 2): Slider
+- **Coefficients $a$ and $b$** (−2 to 2): Sliders
+- Preset Choices: $(ax, by)$, $(-ay, bx)$, and $(a\sin x, b\sin y)$
 
 ---
 
@@ -1337,6 +1357,7 @@ The logistic map $x_{n+1} = r x_n(1 - x_n)$ from order to chaos: a cobweb plot a
 - `gravity_train_demo.html`: Uses KaTeX (CDN)
 - `huygens_cycloidal_pendulum.html`: Uses MathJax (CDN)
 - `gabriels_horn.html`: Uses MathJax (CDN)
+- `divergence_and_flux.html`: Uses KaTeX (CDN)
 
 ---
 
